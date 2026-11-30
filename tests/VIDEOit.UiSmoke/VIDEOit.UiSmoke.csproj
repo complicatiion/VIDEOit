@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Headless UI smoke test (no window, no GPU, no sound device): drives the real app with real libmpv playback – opening,
+    software video output (after the automatic fallback from OpenGL), seeking, keyboard, volume, speed, tracks, chapters,
+    folder navigation, end action, info panel, full screen, settings. Fails on any unhandled error, error toast or hang.
+    Needs libmpv next to the test (libmpv-2.dll on Windows, libmpv.so.2 on Linux). Run it with "dotnet run" in
+    tests/VIDEOit.UiSmoke (see docs/nfo/BUILD.md). VIDEOIT_SHOTS=<folder> also saves screenshots.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <SelfContained>false</SelfContained>
+    <RuntimeIdentifier Condition="'$(OS)' == 'Windows_NT'">win-x64</RuntimeIdentifier>
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Condition="'$(OS)' != 'Windows_NT'" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Condition="'$(OS)' != 'Windows_NT'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\VIDEOit.Core.Tests\Seeds\**" Link="Seeds\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\VIDEOit.App\VIDEOit.App.csproj" />
+  </ItemGroup>
+
+</Project>
