@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>VIDEOit.Engine.Mpv</RootNamespace>
+    <AssemblyName>VIDEOit.Engine.Mpv</AssemblyName>
+    <!-- Direct calls into libmpv (client API + render API) -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="VIDEOit.Core.Tests" />
+    <InternalsVisibleTo Include="VIDEOit.UiSmoke" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VIDEOit.Core\VIDEOit.Core.csproj" />
+  </ItemGroup>
+
+</Project>
