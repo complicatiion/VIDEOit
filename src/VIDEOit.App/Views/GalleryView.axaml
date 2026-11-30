@@ -1,0 +1,229 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:VIDEOit.App.ViewModels"
+             xmlns:ctl="using:VIDEOit.App.Controls"
+             xmlns:v="using:VIDEOit.App.Views"
+             x:Class="VIDEOit.App.Views.GalleryView"
+             x:DataType="vm:GalleryViewModel"
+             Background="{DynamicResource BrushCanvas}">
+
+  <DockPanel>
+    <!-- Toolbar: up, folder, sub-folders, refresh, choose -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="16,10,16,6">
+      <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+        <Button Classes="icon" Command="{Binding UpCommand}" IsEnabled="{Binding CanGoUp}" ToolTip.Tip="{DynamicResource GalUp}">
+          <PathIcon Data="{StaticResource IconArrowUp}" />
+        </Button>
+        <Button Classes="icon" Command="{Binding RefreshCommand}" IsEnabled="{Binding HasFolder}" ToolTip.Tip="{DynamicResource GalRefresh}">
+          <PathIcon Data="{StaticResource IconRefresh}" />
+        </Button>
+      </StackPanel>
+      <Border Grid.Column="1" Classes="pill" HorizontalAlignment="Left" Margin="10,0" IsVisible="{Binding HasFolder}" ToolTip.Tip="{Binding Folder}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <PathIcon Data="{StaticResource IconFolderOutline}" />
+          <TextBlock Text="{Binding Folder}" TextTrimming="CharacterEllipsis" MaxWidth="560" />
+        </StackPanel>
+      </Border>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+        <!-- Sub-folders: switch in a pill as wide and high as "Current folder" -->
+        <Border Classes="switchpill galw">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Text="{DynamicResource GalSubfolders}" VerticalAlignment="Center" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding SubFolders}" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+        <Button Classes="std galw" Command="{Binding CurrentCommand}">
+          <ctl:IconLabel Icon="{StaticResource IconPlayBoxMultipleOutline}" Text="{DynamicResource GalCurrent}" />
+        </Button>
+        <Button Classes="std primary" Command="{Binding ChooseCommand}">
+          <ctl:IconLabel Icon="{StaticResource IconFolderOpenOutline}" Text="{DynamicResource GalChoose}" />
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- Search, filter, sort, tile size -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="16,0,16,8" IsVisible="{Binding HasFolder}">
+      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <TextBox Classes="search clearButton" Width="220" Text="{Binding Search}" Watermark="{DynamicResource GalSearch}">
+          <TextBox.InnerLeftContent>
+            <PathIcon Data="{StaticResource IconMagnify}" Width="14" Height="14" Margin="8,0,0,0" Opacity="0.7" />
+          </TextBox.InnerLeftContent>
+        </TextBox>
+        <ComboBox Classes="std" Width="170" ItemsSource="{Binding FilterChoices}" SelectedItem="{Binding Filter}" ToolTip.Tip="{DynamicResource GalFilterAll}">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:IChoice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+        <ComboBox Classes="std" Width="130" ItemsSource="{Binding SortChoices}" SelectedItem="{Binding Sort}">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:IChoice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+        <ToggleButton Classes="icon" IsChecked="{Binding SortDescending}" ToolTip.Tip="{DynamicResource TipSortDescending}">
+          <Panel>
+            <PathIcon Data="{StaticResource IconSortAscending}" IsVisible="{Binding !SortDescending}" />
+            <PathIcon Data="{StaticResource IconSortDescending}" IsVisible="{Binding SortDescending}" />
+          </Panel>
+        </ToggleButton>
+      </StackPanel>
+      <!-- Select all / clear, then the count in a pill of the same size -->
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="14,0">
+        <Button Classes="std galw" Command="{Binding ToggleSelectAllCommand}" ToolTip.Tip="{DynamicResource TipSelectAll}">
+          <Panel>
+            <ctl:IconLabel Icon="{StaticResource IconCheckAll}" Text="{Binding SelectAllText}" IsVisible="{Binding !HasSelection}" />
+            <ctl:IconLabel Icon="{StaticResource IconCloseCircleOutline}" Text="{Binding SelectAllText}" IsVisible="{Binding HasSelection}" />
+          </Panel>
+        </Button>
+        <Border Classes="switchpill galw">
+          <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <PathIcon Data="{StaticResource IconVideoOutline}" Width="14" Height="14" />
+            <TextBlock Text="{Binding CountText}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" ToolTip.Tip="{DynamicResource TipTileSize}">
+        <Button Classes="icon small" Command="{Binding CycleTileSizeCommand}" ToolTip.Tip="{DynamicResource TipTilePresets}">
+          <PathIcon Data="{StaticResource IconViewGridOutline}" />
+        </Button>
+        <Slider Width="140" Minimum="140" Maximum="420" Value="{Binding TileSize}" ctl:WheelStep.Step="20" VerticalAlignment="Center" />
+      </StackPanel>
+    </Grid>
+
+    <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" IsVisible="{Binding IsScanning}" Height="3" MinHeight="3" />
+
+    <Panel>
+      <StackPanel IsVisible="{Binding ShowNoFolder}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+        <PathIcon Data="{StaticResource IconViewGridOutline}" Width="48" Height="48" Foreground="{DynamicResource BrushTextSecondary}" />
+        <TextBlock Text="{DynamicResource GalNoFolder}" Classes="muted" HorizontalAlignment="Center" />
+      </StackPanel>
+      <TextBlock IsVisible="{Binding IsEmpty}" Text="{DynamicResource GalEmpty}" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+      <!-- Rows of tiles: the list virtualises whole rows, so only visible tiles exist and load thumbnails -->
+      <ItemsControl x:Name="RowList" ItemsSource="{Binding Rows}" Margin="12,4,4,12">
+        <ItemsControl.Template>
+          <ControlTemplate>
+            <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled" AllowAutoHide="False">
+              <ItemsPresenter Margin="0,0,10,0" />
+            </ScrollViewer>
+          </ControlTemplate>
+        </ItemsControl.Template>
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:GalleryRow">
+            <ItemsControl ItemsSource="{Binding Items}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:GalleryItem">
+                  <Button Classes="gallerytile" Classes.current="{Binding IsCurrent}" Classes.selected="{Binding IsSelected}"
+                          Width="{Binding $parent[v:GalleryView].TileWidth}" Click="OnTileClick" ToolTip.Tip="{Binding Path}">
+                    <Button.ContextMenu>
+                      <ContextMenu>
+                        <MenuItem Header="{DynamicResource MenuOpenFolderTile}" IsVisible="{Binding IsFolder}"
+                                  Command="{Binding $parent[v:GalleryView].((vm:GalleryViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource IconFolderOpenOutline}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource MenuPlay}" IsVisible="{Binding IsVideo}"
+                                  Command="{Binding $parent[v:GalleryView].((vm:GalleryViewModel)DataContext).PlayCommand}" CommandParameter="{Binding}">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource IconPlay}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource MenuPlayNewWindow}" IsVisible="{Binding IsVideo}"
+                                  Command="{Binding $parent[v:GalleryView].((vm:GalleryViewModel)DataContext).PlayInNewWindowCommand}" CommandParameter="{Binding}">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource IconOpenInNew}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource MenuDetails}" IsVisible="{Binding IsVideo}"
+                                  Command="{Binding $parent[v:GalleryView].((vm:GalleryViewModel)DataContext).DetailsCommand}" CommandParameter="{Binding}">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource IconInformationOutline}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource MenuTrim}" IsVisible="{Binding IsVideo}"
+                                  Command="{Binding $parent[v:GalleryView].((vm:GalleryViewModel)DataContext).TrimItemCommand}" CommandParameter="{Binding}">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource IconContentCut}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource MenuEdit}" IsVisible="{Binding IsVideo}"
+                                  Command="{Binding $parent[v:GalleryView].((vm:GalleryViewModel)DataContext).EditItemCommand}" CommandParameter="{Binding}">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource IconTune}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource MenuToggleWatched}" IsVisible="{Binding IsVideo}"
+                                  Command="{Binding $parent[v:GalleryView].((vm:GalleryViewModel)DataContext).MarkWatchedCommand}" CommandParameter="{Binding}">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource IconCheckCircle}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <Separator IsVisible="{Binding IsVideo}" />
+                        <MenuItem Header="{DynamicResource MenuSelect}" IsVisible="{Binding IsVideo}"
+                                  Command="{Binding $parent[v:GalleryView].((vm:GalleryViewModel)DataContext).ToggleSelectCommand}" CommandParameter="{Binding}">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource IconCheckboxMarkedCircleOutline}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource MenuRename}" IsVisible="{Binding IsVideo}" InputGesture="F2"
+                                  Command="{Binding $parent[v:GalleryView].((vm:GalleryViewModel)DataContext).RenameCommand}" CommandParameter="{Binding}">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource IconRenameOutline}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource MenuMoveTo}" IsVisible="{Binding IsVideo}"
+                                  Command="{Binding $parent[v:GalleryView].((vm:GalleryViewModel)DataContext).MoveToCommand}" CommandParameter="{Binding}">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource IconFolderMoveOutline}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource MenuCopyTo}" IsVisible="{Binding IsVideo}"
+                                  Command="{Binding $parent[v:GalleryView].((vm:GalleryViewModel)DataContext).CopyToCommand}" CommandParameter="{Binding}">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource IconContentCopy}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource MenuConvert}" IsVisible="{Binding IsVideo}"
+                                  Command="{Binding $parent[v:GalleryView].((vm:GalleryViewModel)DataContext).ConvertCommand}" CommandParameter="{Binding}">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource IconSwapHorizontal}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="{DynamicResource MenuShowInExplorer}"
+                                  Command="{Binding $parent[v:GalleryView].((vm:GalleryViewModel)DataContext).ShowInExplorerCommand}" CommandParameter="{Binding}">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource IconFolderOutline}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource MenuCopyPath}"
+                                  Command="{Binding $parent[v:GalleryView].((vm:GalleryViewModel)DataContext).CopyPathCommand}" CommandParameter="{Binding}">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource IconContentCopy}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <Separator IsVisible="{Binding IsVideo}" />
+                        <MenuItem Header="{DynamicResource MenuDelete}" IsVisible="{Binding IsVideo}" Classes="danger"
+                                  Command="{Binding $parent[v:GalleryView].((vm:GalleryViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource IconDeleteOutline}" /></MenuItem.Icon>
+                        </MenuItem>
+                      </ContextMenu>
+                    </Button.ContextMenu>
+                    <StackPanel Spacing="6">
+                      <Border Classes="thumbframe" Height="{Binding $parent[v:GalleryView].ThumbHeight}" ClipToBounds="True">
+                        <Panel>
+                          <!-- Video -->
+                          <PathIcon Data="{StaticResource IconVideoOutline}" IsVisible="{Binding IsVideo}" Classes="thumbplaceholder" />
+                          <ctl:ThumbImage File="{Binding File}" IsVisible="{Binding IsVideo}" />
+                          <!-- Folder: 2 x 2 previews -->
+                          <Grid IsVisible="{Binding IsFolder}" ColumnDefinitions="*,*" RowDefinitions="*,*" ColumnSpacing="2" RowSpacing="2">
+                            <ctl:ThumbImage File="{Binding Preview0}" />
+                            <ctl:ThumbImage Grid.Column="1" File="{Binding Preview1}" />
+                            <ctl:ThumbImage Grid.Row="1" File="{Binding Preview2}" />
+                            <ctl:ThumbImage Grid.Row="1" Grid.Column="1" File="{Binding Preview3}" />
+                          </Grid>
+                          <Border IsVisible="{Binding IsFolder}" Classes="foldertag" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6">
+                            <PathIcon Data="{StaticResource IconFolderOutline}" Width="14" Height="14" />
+                          </Border>
+                          <!-- Selection: round check box top left (on hover, while selecting, when selected) -->
+                          <Button Classes="selectbox" Classes.on="{Binding IsSelected}" IsVisible="{Binding IsVideo}" HorizontalAlignment="Left"
+                                  VerticalAlignment="Top" Margin="6" ToolTip.Tip="{DynamicResource MenuSelect}"
+                                  Command="{Binding $parent[v:GalleryView].((vm:GalleryViewModel)DataContext).ToggleSelectCommand}" CommandParameter="{Binding}">
+                            <PathIcon Data="{StaticResource IconCheckCircle}" Width="16" Height="16" />
+                          </Button>
+                          <!-- Watched: tick; started: progress bar at the bottom -->
+                          <Border IsVisible="{Binding ShowWatchedMarker}" Classes="watchedtag" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6"
+                                  ToolTip.Tip="{DynamicResource GalWatched}">
+                            <PathIcon Data="{StaticResource IconEye}" Width="16" Height="16" />
+                          </Border>
+                          <ProgressBar IsVisible="{Binding HasProgress}" Classes="tileprogress" Minimum="0" Maximum="1" Value="{Binding Progress}"
+                                       VerticalAlignment="Bottom" />
+                        </Panel>
+                      </Border>
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding Detail}" Classes="small muted" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Panel>
+  </DockPanel>
+</UserControl>

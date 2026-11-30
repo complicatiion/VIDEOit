@@ -1,0 +1,148 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>VIDEOit.App</RootNamespace>
+    <AssemblyName>VIDEOit</AssemblyName>
+    <AssemblyTitle>VIDEOit</AssemblyTitle>
+    <Description>VIDEOit – video player for Windows, also for terminal servers</Description>
+    <ApplicationIcon>Assets\videoit.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Compiled bindings everywhere (x:DataType): binding errors fail the build instead of failing silently at runtime -->
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Lower idle memory (terminal servers): workstation GC that returns memory to Windows more eagerly -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+
+    <!-- Always self-contained for 64-bit Windows: every build and publish carries the .NET runtime, nothing has to be installed
+         on the target PC (also when publishing from Visual Studio). -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <!-- Release: ReadyToRun (precompiled) – fast start without JIT warm-up; the output grows by about a third. -->
+    <PublishReadyToRun Condition="'$(Configuration)' == 'Release'">true</PublishReadyToRun>
+    <PublishReadyToRun Condition="'$(Configuration)' != 'Release'">false</PublishReadyToRun>
+
+    <!-- Release build (Visual Studio or dotnet build -c Release): also publish to artifacts\publish\VIDEOit, build the portable ZIP
+         and compile the setup with Inno Setup 6 if it is installed. Off with -p:VIDEOitSetup=false (build\publish.ps1 does that). -->
+    <VIDEOitSetup Condition="'$(VIDEOitSetup)' == '' and '$(Configuration)' == 'Release'">true</VIDEOitSetup>
+    <VIDEOitRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\'))</VIDEOitRoot>
+    <VIDEOitArtifacts>$(VIDEOitRoot)artifacts</VIDEOitArtifacts>
+    <VIDEOitPublishDir>$(VIDEOitArtifacts)\publish\VIDEOit</VIDEOitPublishDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
+    <RuntimeHostConfigurationOption Include="System.GC.RetainVM" Value="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="Avalonia.Diagnostics" Condition="'$(Configuration)' == 'Debug'" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VIDEOit.Core\VIDEOit.Core.csproj" />
+    <ProjectReference Include="..\VIDEOit.Platform.Windows\VIDEOit.Platform.Windows.csproj" />
+    <ProjectReference Include="..\VIDEOit.Engine.Mpv\VIDEOit.Engine.Mpv.csproj" />
+  </ItemGroup>
+
+  <!-- libmpv + ffmpeg.exe (GPL builds, fetched by build\deps\fetch-deps.cmd, see docs/nfo/LIBMPV.md): build\native\win-x64 is
+       copied next to VIDEOit.exe. Separate, replaceable files – never merged into a single-file bundle. -->
+  <ItemGroup>
+    <None Include="..\..\build\native\win-x64\*.dll;..\..\build\native\win-x64\ffmpeg*.exe;..\..\build\native\win-x64\COMPONENTS*.txt" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          Condition="'$(RuntimeIdentifier)' == 'win-x64' or '$(RuntimeIdentifier)' == ''" />
+  </ItemGroup>
+  <Target Name="VIDEOitCheckLibmpv" BeforeTargets="Build" Condition="'$(VIDEOitInner)' != 'true' and !Exists('$(VIDEOitRoot)build\native\win-x64\libmpv-2.dll')">
+    <Warning Text="VIDEOit: playback engine missing (build\native\win-x64\libmpv-2.dll) – the app starts but cannot play. Run build\deps\fetch-deps.cmd once, then rebuild (docs\nfo\LIBMPV.md)." />
+  </Target>
+
+  <!-- Shipped next to the app: licenses (About) and README -->
+  <ItemGroup>
+    <None Include="..\..\licenses\**\*" Link="licenses\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\README.md" Link="README.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- ===================================================================== Release: publish + portable ZIP + setup -->
+
+  <Target Name="VIDEOitPublishAfterBuild" AfterTargets="Build"
+          Condition="'$(VIDEOitSetup)' == 'true' and '$(VIDEOitInner)' != 'true' and '$(_IsPublishing)' != 'true' and '$(PublishProfile)' == '' and '$(DeployOnBuild)' != 'true' and '$(DesignTimeBuild)' != 'true' and '$(BuildingForLiveUnitTesting)' != 'true'"
+          DependsOnTargets="_VIDEOitPublishNow;VIDEOitSetupCompile;VIDEOitPortableZip" />
+
+  <Target Name="_VIDEOitPublishNow">
+    <Message Importance="high" Text="VIDEOit: publishing self-contained to $(VIDEOitPublishDir) ..." />
+    <RemoveDir Directories="$(VIDEOitPublishDir)" />
+    <Exec Command="dotnet publish &quot;$(MSBuildProjectFullPath)&quot; -c $(Configuration) -r $(RuntimeIdentifier) --self-contained true --no-build &quot;-p:Platform=$(Platform)&quot; -p:VIDEOitInner=true -p:CopyOutputSymbolsToPublishDirectory=false -o &quot;$(VIDEOitPublishDir)&quot;" />
+  </Target>
+
+  <!-- Publish from Visual Studio (profile Release-win-x64) or dotnet publish -c Release: build the setup afterwards. -->
+  <Target Name="VIDEOitSetupAfterPublish" AfterTargets="Publish"
+          Condition="'$(VIDEOitSetup)' == 'true' and '$(VIDEOitInner)' != 'true' and '$(DesignTimeBuild)' != 'true'"
+          DependsOnTargets="_VIDEOitUsePublishDir;VIDEOitSetupCompile;VIDEOitPortableZip" />
+
+  <Target Name="_VIDEOitUsePublishDir">
+    <PropertyGroup>
+      <VIDEOitPublishDir>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(PublishDir)'))).TrimEnd('\'))</VIDEOitPublishDir>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="VIDEOitSetupCompile">
+    <PropertyGroup>
+      <_VIDEOitIssDir>$(VIDEOitRoot)build\installer</_VIDEOitIssDir>
+      <_VIDEOitIsccReg>$([MSBuild]::GetRegistryValueFromView('HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1', 'InstallLocation', null, RegistryView.Registry32, RegistryView.Registry64))</_VIDEOitIsccReg>
+      <VIDEOitIscc Condition="'$(VIDEOitIscc)' == '' and '$(_VIDEOitIsccReg)' != '' and Exists('$(_VIDEOitIsccReg)\ISCC.exe')">$(_VIDEOitIsccReg)\ISCC.exe</VIDEOitIscc>
+      <VIDEOitIscc Condition="'$(VIDEOitIscc)' == '' and Exists('$(MSBuildProgramFiles32)\Inno Setup 6\ISCC.exe')">$(MSBuildProgramFiles32)\Inno Setup 6\ISCC.exe</VIDEOitIscc>
+      <VIDEOitIscc Condition="'$(VIDEOitIscc)' == '' and Exists('$(ProgramW6432)\Inno Setup 6\ISCC.exe')">$(ProgramW6432)\Inno Setup 6\ISCC.exe</VIDEOitIscc>
+      <VIDEOitIscc Condition="'$(VIDEOitIscc)' == '' and Exists('$(LOCALAPPDATA)\Programs\Inno Setup 6\ISCC.exe')">$(LOCALAPPDATA)\Programs\Inno Setup 6\ISCC.exe</VIDEOitIscc>
+    </PropertyGroup>
+
+    <!-- The runtime must be in the output – otherwise the setup would need .NET on the target PC. -->
+    <Error Condition="!Exists('$(VIDEOitPublishDir)\coreclr.dll')"
+           Text="VIDEOit: $(VIDEOitPublishDir) is not self-contained (coreclr.dll missing) – the setup was not built." />
+    <Warning Condition="'$(VIDEOitIscc)' == ''"
+             Text="VIDEOit: Inno Setup 6 (ISCC.exe) not found – app published to $(VIDEOitPublishDir), setup skipped. https://jrsoftware.org/isinfo.php" />
+    <Message Condition="'$(VIDEOitIscc)' != ''" Importance="high" Text="VIDEOit: building the setup with $(VIDEOitIscc) ..." />
+    <Exec Condition="'$(VIDEOitIscc)' != ''" WorkingDirectory="$(_VIDEOitIssDir)"
+          Command="&quot;$(VIDEOitIscc)&quot; /Q &quot;/DAppVersion=$(Version)&quot; &quot;/DSourceDir=$(VIDEOitPublishDir)&quot; &quot;/DOutputDir=$(VIDEOitArtifacts)&quot; videoit.iss" />
+    <Message Condition="'$(VIDEOitIscc)' != ''" Importance="high" Text="VIDEOit: setup → $(VIDEOitArtifacts)\videoit_v$(Version)_setup.exe" />
+  </Target>
+
+  <!-- Portable ZIP (with the VIDEOit.portable marker: data in .\data) and SHA-256 files for ZIP and setup – same output as build\publish.ps1. -->
+  <Target Name="VIDEOitPortableZip">
+    <PropertyGroup>
+      <_VIDEOitName>videoit_v$(Version)</_VIDEOitName>
+      <_VIDEOitStaging>$(VIDEOitArtifacts)\$(_VIDEOitName)_portable</_VIDEOitStaging>
+      <_VIDEOitZip>$(VIDEOitArtifacts)\$(_VIDEOitName)_portable.zip</_VIDEOitZip>
+      <_VIDEOitSetupExe>$(VIDEOitArtifacts)\$(_VIDEOitName)_setup.exe</_VIDEOitSetupExe>
+    </PropertyGroup>
+    <ItemGroup>
+      <_VIDEOitPortableFiles Include="$(VIDEOitPublishDir)\**\*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(_VIDEOitStaging)" />
+    <Delete Files="$(_VIDEOitZip);$(_VIDEOitZip).sha256" />
+    <Copy SourceFiles="@(_VIDEOitPortableFiles)" DestinationFiles="@(_VIDEOitPortableFiles->'$(_VIDEOitStaging)\VIDEOit\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <WriteLinesToFile File="$(_VIDEOitStaging)\VIDEOit\VIDEOit.portable" Lines="Portable mode: settings, positions and logs are stored in .\data" Overwrite="true" />
+    <ZipDirectory SourceDirectory="$(_VIDEOitStaging)" DestinationFile="$(_VIDEOitZip)" Overwrite="true" />
+    <RemoveDir Directories="$(_VIDEOitStaging)" />
+    <GetFileHash Files="$(_VIDEOitZip)" Algorithm="SHA256" HashEncoding="hex">
+      <Output TaskParameter="Hash" PropertyName="_VIDEOitZipHash" />
+    </GetFileHash>
+    <WriteLinesToFile File="$(_VIDEOitZip).sha256" Lines="$(_VIDEOitZipHash.ToLowerInvariant())  $(_VIDEOitName)_portable.zip" Overwrite="true" />
+    <Message Importance="high" Text="VIDEOit: portable → $(_VIDEOitZip)" />
+    <GetFileHash Condition="Exists('$(_VIDEOitSetupExe)')" Files="$(_VIDEOitSetupExe)" Algorithm="SHA256" HashEncoding="hex">
+      <Output TaskParameter="Hash" PropertyName="_VIDEOitSetupHash" />
+    </GetFileHash>
+    <WriteLinesToFile Condition="Exists('$(_VIDEOitSetupExe)')" File="$(_VIDEOitSetupExe).sha256"
+                      Lines="$(_VIDEOitSetupHash.ToLowerInvariant())  $(_VIDEOitName)_setup.exe" Overwrite="true" />
+  </Target>
+
+</Project>

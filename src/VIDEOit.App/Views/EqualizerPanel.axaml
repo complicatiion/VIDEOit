@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:VIDEOit.App.ViewModels"
+             xmlns:ctl="using:VIDEOit.App.Controls"
+             x:Class="VIDEOit.App.Views.EqualizerPanel"
+             x:DataType="vm:EqualizerViewModel"
+             Width="360">
+
+  <StackPanel Spacing="10" Margin="4">
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <PathIcon Data="{StaticResource IconEqualizer}" Width="18" Height="18" />
+        <TextBlock Text="{DynamicResource EqTitle}" Classes="h3" VerticalAlignment="Center" />
+      </StackPanel>
+      <Button Grid.Column="1" Classes="icon small" Command="{Binding ResetCommand}" ToolTip.Tip="{DynamicResource EqReset}">
+        <PathIcon Data="{StaticResource IconRestore}" />
+      </Button>
+    </Grid>
+
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBlock Text="{DynamicResource EqOn}" VerticalAlignment="Center" FontWeight="SemiBold" />
+      <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsOn}" OnContent="" OffContent="" MinWidth="0" />
+    </Grid>
+
+    <Grid ColumnDefinitions="*,Auto" IsEnabled="{Binding IsOn}">
+      <TextBlock Text="{DynamicResource EqPreset}" VerticalAlignment="Center" />
+      <ComboBox Grid.Column="1" Classes="std" Width="170" ItemsSource="{Binding Presets}" SelectedItem="{Binding Preset}">
+        <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:IChoice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+      </ComboBox>
+    </Grid>
+
+    <!-- Bass / mids / treble -->
+    <StackPanel Spacing="2" IsVisible="{Binding !Advanced}" IsEnabled="{Binding IsOn}">
+      <Grid ColumnDefinitions="70,*,44">
+        <TextBlock Text="{DynamicResource EqLow}" VerticalAlignment="Center" />
+        <Slider Grid.Column="1" Minimum="-12" Maximum="12" Value="{Binding Low}" TickFrequency="1" ctl:WheelStep.Step="1" />
+        <TextBlock Grid.Column="2" Classes="small muted" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding Low, Converter={x:Static ctl:SignedConverter.Instance}}" />
+      </Grid>
+      <Grid ColumnDefinitions="70,*,44">
+        <TextBlock Text="{DynamicResource EqMid}" VerticalAlignment="Center" />
+        <Slider Grid.Column="1" Minimum="-12" Maximum="12" Value="{Binding Mid}" TickFrequency="1" ctl:WheelStep.Step="1" />
+        <TextBlock Grid.Column="2" Classes="small muted" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding Mid, Converter={x:Static ctl:SignedConverter.Instance}}" />
+      </Grid>
+      <Grid ColumnDefinitions="70,*,44">
+        <TextBlock Text="{DynamicResource EqHigh}" VerticalAlignment="Center" />
+        <Slider Grid.Column="1" Minimum="-12" Maximum="12" Value="{Binding High}" TickFrequency="1" ctl:WheelStep.Step="1" />
+        <TextBlock Grid.Column="2" Classes="small muted" VerticalAlignment="Center" HorizontalAlignment="Right" Text="{Binding High, Converter={x:Static ctl:SignedConverter.Instance}}" />
+      </Grid>
+    </StackPanel>
+
+    <!-- 10 bands -->
+    <ItemsControl ItemsSource="{Binding Bands}" IsVisible="{Binding Advanced}" IsEnabled="{Binding IsOn}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:BandItem">
+          <StackPanel Spacing="4" HorizontalAlignment="Center">
+            <TextBlock Text="{Binding GainText}" Classes="small muted" HorizontalAlignment="Center" FontSize="10" />
+            <Slider Orientation="Vertical" Height="120" Minimum="-12" Maximum="12" Value="{Binding Gain}" HorizontalAlignment="Center" ctl:WheelStep.Step="1" />
+            <TextBlock Text="{Binding Label}" Classes="small" HorizontalAlignment="Center" FontSize="10" />
+          </StackPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBlock Text="{DynamicResource EqAdvanced}" VerticalAlignment="Center" />
+      <ToggleSwitch Grid.Column="1" IsChecked="{Binding Advanced}" OnContent="" OffContent="" MinWidth="0" />
+    </Grid>
+
+    <Border Classes="hdivider" />
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <PathIcon Data="{StaticResource IconWeatherNight}" Width="16" Height="16" />
+        <TextBlock Text="{DynamicResource EqNight}" VerticalAlignment="Center" FontWeight="SemiBold" />
+        <ctl:HintIcon Text="{DynamicResource EqNightHint}" />
+      </StackPanel>
+      <ToggleSwitch Grid.Column="1" IsChecked="{Binding NightMode}" OnContent="" OffContent="" MinWidth="0" />
+    </Grid>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,694 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:VIDEOit.App.ViewModels"
+        xmlns:ctl="using:VIDEOit.App.Controls"
+        xmlns:v="using:VIDEOit.App.Views"
+        xmlns:files="using:VIDEOit.Core.Files"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="760"
+        x:Class="VIDEOit.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="{Binding WindowTitle}"
+        Icon="/Assets/videoit.ico"
+        MinWidth="560" MinHeight="360"
+        WindowStartupLocation="Manual"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="48"
+        DragDrop.AllowDrop="True">
+
+  <Grid x:Name="Root" RowDefinitions="48,*,Auto">
+
+    <!-- ======================================================================= Top bar (also the title bar) -->
+    <Border x:Name="TopBarBack" Grid.Row="0" Classes="bar" IsHitTestVisible="False" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="0,0,0,1" />
+    <Grid x:Name="TopBar" Grid.Row="0">
+
+      <StackPanel x:Name="LeftBar" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="6,0,0,0">
+        <Button x:Name="LogoButton" Classes="logo" ToolTip.Tip="{DynamicResource TipMenu}">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Image Source="/Assets/logo.png" Width="24" Height="24" RenderOptions.BitmapInterpolationMode="HighQuality" />
+            <PathIcon Classes="chevron" Data="{StaticResource IconChevronDown}" Width="10" Height="10" />
+          </StackPanel>
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+              <MenuItem Header="{DynamicResource MenuOpenFile}" Command="{Binding OpenCommand}" InputGesture="Ctrl+O">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconMovieOpenOutline}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuOpenFolder}" Command="{Binding OpenFolderCommand}" InputGesture="Ctrl+Shift+O">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconFolderOutline}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuOpenNewWindow}" Command="{Binding OpenInNewWindowCommand}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconPlayBoxMultipleOutline}" /></MenuItem.Icon>
+              </MenuItem>
+              <Separator />
+              <MenuItem Header="{DynamicResource MenuNewWindow}" Command="{Binding NewWindowCommand}" InputGesture="Ctrl+N">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconWindowRestore}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuDuplicateWindow}" Command="{Binding DuplicateWindowCommand}" IsEnabled="{Binding HasFile}" InputGesture="Ctrl+Shift+N">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconOpenInNew}" /></MenuItem.Icon>
+              </MenuItem>
+              <Separator />
+              <MenuItem Header="{DynamicResource MenuTrim}" Command="{Binding ToggleTrimCommand}" IsEnabled="{Binding CanTrim}" InputGesture="T">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconContentCut}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuLoadSubtitle}" Command="{Binding LoadSubtitleFileCommand}" IsEnabled="{Binding HasFile}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconSubtitlesOutline}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuSaveStill}" Command="{Binding SaveStillCommand}" IsEnabled="{Binding HasFile}" InputGesture="Ctrl+S">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconCamera}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuConvert}" Command="{Binding ConvertCommand}" IsEnabled="{Binding HasFile}" InputGesture="Ctrl+Shift+E">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconSwapHorizontal}" /></MenuItem.Icon>
+              </MenuItem>
+              <Separator />
+              <MenuItem Header="{DynamicResource MenuCopyPath}" Command="{Binding CopyPathCommand}" IsEnabled="{Binding HasFile}" InputGesture="Ctrl+Shift+C">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconLinkVariant}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuShowInExplorer}" Command="{Binding ShowInExplorerCommand}" IsEnabled="{Binding HasFile}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconFolderSearchOutline}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuOpenWith}" Command="{Binding OpenWithCommand}" IsEnabled="{Binding HasFile}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconApplicationExport}" /></MenuItem.Icon>
+              </MenuItem>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+
+        <ToggleButton Classes="icon" IsChecked="{Binding IsGallery, Mode=OneWay}" Command="{Binding ToggleGalleryCommand}" IsVisible="{Binding !IsSettings}"
+                      IsEnabled="{Binding LibraryAvailable}" ToolTip.Tip="{DynamicResource TipGallery}">
+          <PathIcon Data="{StaticResource IconViewGridOutline}" />
+        </ToggleButton>
+        <Button Classes="icon" Command="{Binding OpenSettingsCommand}" IsVisible="{Binding !IsSettings}" ToolTip.Tip="{DynamicResource TipSettings}">
+          <PathIcon Data="{StaticResource IconCogOutline}" />
+        </Button>
+
+        <Border Classes="divider" Height="22" IsVisible="{Binding ShowPlayerChrome}" />
+
+        <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding ShowPlayerChrome}">
+          <Button Classes="icon" Command="{Binding OpenCommand}" ToolTip.Tip="{DynamicResource TipOpen}">
+            <PathIcon Data="{StaticResource IconFolderOpenOutline}" />
+          </Button>
+          <Button Classes="icon" Command="{Binding NewWindowCommand}" IsVisible="{Binding ShowNewWindowButton}" ToolTip.Tip="{DynamicResource TipNewWindow}">
+            <PathIcon Data="{StaticResource IconWindowRestore}" />
+          </Button>
+          <Button Classes="icon" Command="{Binding SaveStillCommand}" IsEnabled="{Binding HasFile}" IsVisible="{Binding ShowStillButton}" ToolTip.Tip="{DynamicResource TipSaveStill}">
+            <PathIcon Data="{StaticResource IconCamera}" />
+          </Button>
+          <ToggleButton x:Name="TrimToggle" Classes="icon" IsChecked="{Binding IsTrimMode, Mode=OneWay}" Command="{Binding ToggleTrimCommand}" IsEnabled="{Binding CanTrim}"
+                        IsVisible="{Binding ShowTrimButton}" ToolTip.Tip="{DynamicResource TipTrim}">
+            <PathIcon Data="{StaticResource IconContentCut}" />
+          </ToggleButton>
+          <Button x:Name="ConvertButton" Classes="icon" Command="{Binding ConvertCommand}" IsEnabled="{Binding HasFile}" IsVisible="{Binding ShowConvertButton}"
+                  ToolTip.Tip="{DynamicResource TipConvert}">
+            <PathIcon Data="{StaticResource IconSwapHorizontal}" />
+          </Button>
+          <ToggleButton Classes="icon" IsChecked="{Binding ShowEdit, Mode=OneWay}" Command="{Binding ToggleEditCommand}" IsEnabled="{Binding HasFile}"
+                        IsVisible="{Binding ShowEditButton}" ToolTip.Tip="{DynamicResource TipEdit}">
+            <PathIcon Data="{StaticResource IconTune}" />
+          </ToggleButton>
+        </StackPanel>
+
+        <Button Classes="tool" IsVisible="{Binding ShowBack}" Command="{Binding BackCommand}">
+          <ctl:IconLabel Icon="{StaticResource IconArrowLeft}" Text="{DynamicResource BtnBack}" />
+        </Button>
+      </StackPanel>
+
+      <!-- Centre (window centre, width limited in code so it never overlaps the bars) -->
+      <Panel x:Name="CenterArea" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <TextBlock Text="{Binding FileName}" IsVisible="{Binding IsPlayerMode}" IsHitTestVisible="False" TextAlignment="Center"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding PageTitle}" IsVisible="{Binding HasPageTitle}" IsHitTestVisible="False" TextTrimming="CharacterEllipsis" TextAlignment="Center"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" />
+      </Panel>
+
+      <!-- Right: playlist position, background-mute notice, info (space for the caption buttons) -->
+      <StackPanel x:Name="RightBar" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,146,0">
+        <Border Classes="pill" IsVisible="{Binding IsBackgroundMuted}" ToolTip.Tip="{DynamicResource TipBackgroundMuted}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Data="{StaticResource IconVolumeOff}" />
+            <TextBlock Text="{DynamicResource PillBackgroundMuted}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="pill" IsVisible="{Binding ShowPlaylistPill}" ToolTip.Tip="{DynamicResource TipPlaylist}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Data="{StaticResource IconPlaylistPlay}" />
+            <TextBlock Text="{Binding PlaylistText}" />
+          </StackPanel>
+        </Border>
+        <Button Classes="icon" IsEnabled="{Binding HasFile}" Command="{Binding TogglePipCommand}" ToolTip.Tip="{DynamicResource TipPip}">
+          <Button.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.And}">
+              <Binding Path="ShowPlayerChrome" />
+              <Binding Path="ShowPipButton" />
+            </MultiBinding>
+          </Button.IsVisible>
+          <PathIcon Data="{StaticResource IconPictureInPicture}" />
+        </Button>
+        <ToggleButton Classes="icon" IsVisible="{Binding ShowPlayerChrome}" IsChecked="{Binding ShowInfo}" ToolTip.Tip="{DynamicResource TipInfo}">
+          <PathIcon Data="{StaticResource IconInformationOutline}" />
+        </ToggleButton>
+      </StackPanel>
+    </Grid>
+
+    <!-- ======================================================================= Content -->
+    <Grid x:Name="ContentArea" Grid.Row="1" Background="{DynamicResource BrushCanvas}" ColumnDefinitions="*,Auto">
+
+      <!-- Stage: video, overlays -->
+      <Grid x:Name="Stage" Grid.Column="0" Classes="stage" Background="Black" IsVisible="{Binding IsPlayerMode}">
+        <Grid.ContextMenu>
+          <ContextMenu IsEnabled="{Binding HasFile}">
+              <MenuItem Header="{DynamicResource MenuPlayPause}" Command="{Binding TogglePlayCommand}" InputGesture="Space">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconPlayPause}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuPip}" Command="{Binding TogglePipCommand}" InputGesture="Ctrl+P">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconPictureInPicture}" /></MenuItem.Icon>
+              </MenuItem>
+            <Separator />
+              <MenuItem Header="{DynamicResource MenuAbLoop}" Command="{Binding CycleAbLoopCommand}" IsEnabled="{Binding CanSeek}" InputGesture="Shift+L">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconRepeat}" /></MenuItem.Icon>
+              </MenuItem>
+            <MenuItem Header="{DynamicResource MenuAudioDelay}">
+              <MenuItem.Icon><PathIcon Data="{StaticResource IconHeadphones}" /></MenuItem.Icon>
+              <MenuItem Header="{Binding AudioDelayText}" IsEnabled="False" />
+              <Separator />
+              <MenuItem Header="{DynamicResource MenuDelayLater}" Command="{Binding AudioDelayUpCommand}" InputGesture="Ctrl+OemPlus" StaysOpenOnClick="True">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconPlus}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuDelayEarlier}" Command="{Binding AudioDelayDownCommand}" InputGesture="Ctrl+OemMinus" StaysOpenOnClick="True">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconMinus}" /></MenuItem.Icon>
+              </MenuItem>
+            </MenuItem>
+            <MenuItem Header="{DynamicResource MenuSubtitleDelay}">
+              <MenuItem.Icon><PathIcon Data="{StaticResource IconSubtitlesOutline}" /></MenuItem.Icon>
+              <MenuItem Header="{Binding SubtitleDelayText}" IsEnabled="False" />
+              <Separator />
+              <MenuItem Header="{DynamicResource MenuDelayLater}" Command="{Binding SubtitleDelayUpCommand}" InputGesture="Ctrl+Shift+OemPlus" StaysOpenOnClick="True">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconPlus}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuDelayEarlier}" Command="{Binding SubtitleDelayDownCommand}" InputGesture="Ctrl+Shift+OemMinus" StaysOpenOnClick="True">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconMinus}" /></MenuItem.Icon>
+              </MenuItem>
+            </MenuItem>
+              <MenuItem Header="{DynamicResource MenuDelayReset}" Command="{Binding ResetDelaysCommand}" InputGesture="Ctrl+Back">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconTimerOutline}" /></MenuItem.Icon>
+              </MenuItem>
+            <Separator />
+              <MenuItem Header="{DynamicResource MenuDetails}" Command="{Binding ToggleInfoCommand}" InputGesture="I">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconInformationOutline}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuEdit}" Command="{Binding ToggleEditCommand}" InputGesture="E">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconTune}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuTrim}" Command="{Binding ToggleTrimCommand}" IsEnabled="{Binding CanTrim}" InputGesture="T">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconContentCut}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuSaveVideoAs}" Command="{Binding SaveVideoAsCommand}" InputGesture="Ctrl+Shift+S">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconContentSaveOutline}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuSaveVideoCopyAs}" Command="{Binding SaveVideoCopyAsCommand}" InputGesture="Ctrl+Alt+S">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconContentCopy}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuSaveStill}" Command="{Binding SaveStillCommand}" InputGesture="Ctrl+S">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconCamera}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuConvert}" Command="{Binding ConvertCommand}" InputGesture="Ctrl+Shift+E">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconSwapHorizontal}" /></MenuItem.Icon>
+              </MenuItem>
+            <Separator />
+              <MenuItem Header="{DynamicResource MenuCopyPath}" Command="{Binding CopyPathCommand}" InputGesture="Ctrl+Shift+C">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconLinkVariant}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuShowInExplorer}" Command="{Binding ShowInExplorerCommand}">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconFolderSearchOutline}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{DynamicResource MenuShortcuts}" Command="{Binding ToggleShortcutsCommand}" InputGesture="F1">
+                <MenuItem.Icon><PathIcon Data="{StaticResource IconKeyboardOutline}" /></MenuItem.Icon>
+              </MenuItem>
+          </ContextMenu>
+        </Grid.ContextMenu>
+        <ctl:VideoSurface x:Name="Video" />
+
+        <!-- Crop frame of the edit panel -->
+        <ctl:CropOverlay IsVisible="{Binding Edit.ShowCropOverlay}" Rect="{Binding Edit.CropFrame}" PictureAspect="{Binding Edit.PictureAspect}"
+                         LockedAspect="{Binding Edit.LockedAspect}" />
+
+        <!-- Audio only: logo and name instead of a black area -->
+        <StackPanel IsVisible="{Binding IsAudioOnly}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14" IsHitTestVisible="False">
+          <Image Source="/Assets/logo.png" Width="112" Height="112" RenderOptions.BitmapInterpolationMode="HighQuality" Opacity="0.9" />
+          <TextBlock Text="{Binding FileName}" Classes="h3" Foreground="White" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="520" />
+        </StackPanel>
+
+        <!-- Empty state -->
+        <Border IsVisible="{Binding IsEmpty}" Background="{DynamicResource BrushCanvas}">
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14" MaxWidth="460">
+            <Image Source="/Assets/logo.png" Width="96" Height="96" RenderOptions.BitmapInterpolationMode="HighQuality" />
+            <TextBlock Text="VIDEOit" Classes="h1" HorizontalAlignment="Center" />
+            <TextBlock Text="{DynamicResource EmptyHint}" Classes="muted" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,8,0,0">
+              <Button Classes="std" Command="{Binding OpenFolderCommand}">
+                <ctl:IconLabel Icon="{StaticResource IconFolderOutline}" Text="{DynamicResource MenuOpenFolder}" />
+              </Button>
+              <Button Classes="std primary" Command="{Binding OpenCommand}">
+                <ctl:IconLabel Icon="{StaticResource IconMovieOpenOutline}" Text="{DynamicResource MenuOpenFile}" />
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- libmpv missing -->
+        <Border IsVisible="{Binding ShowLibraryError}" Background="{DynamicResource BrushCanvas}">
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="520">
+            <PathIcon Data="{StaticResource IconAlertCircleOutline}" Width="48" Height="48" Foreground="{DynamicResource BrushWarning}" />
+            <TextBlock Text="{DynamicResource ErrLibmpvTitle}" Classes="h2" HorizontalAlignment="Center" />
+            <TextBlock Text="{DynamicResource ErrLibmpvText}" Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
+            <SelectableTextBlock Text="{Binding LibraryError}" Classes="small mono muted" TextWrapping="Wrap" TextAlignment="Center" />
+          </StackPanel>
+        </Border>
+
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" VerticalAlignment="Top" Height="3" MinHeight="3" />
+
+        <!-- Buffering (network shares) -->
+        <Border Classes="osd" IsVisible="{Binding IsBuffering}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="16" IsHitTestVisible="False">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ProgressBar IsIndeterminate="True" Width="48" Height="3" MinHeight="3" VerticalAlignment="Center" />
+            <TextBlock Text="{DynamicResource OsdBuffering}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Playback error -->
+        <StackPanel IsVisible="{Binding ErrorText, Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MaxWidth="480">
+          <PathIcon Data="{StaticResource IconAlertCircleOutline}" Width="48" Height="48" Foreground="{DynamicResource BrushWarning}" />
+          <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" TextAlignment="Center" Foreground="#E6E6E8" />
+        </StackPanel>
+
+        <!-- Kiosk: logo of the company in a corner (over the video, not burned in) -->
+        <Image x:Name="KioskLogo" IsVisible="False" IsHitTestVisible="False" Stretch="Uniform" Margin="28" />
+
+        <!-- A-B repeat: points as pill (click clears) -->
+        <Button Classes="pill abpill" IsVisible="{Binding HasAb}" Command="{Binding ClearAbLoopCommand}" HorizontalAlignment="Left" VerticalAlignment="Top"
+                Margin="16" ToolTip.Tip="{DynamicResource TipAbClear}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Data="{StaticResource IconRepeat}" Width="14" Height="14" />
+            <TextBlock Text="{Binding AbText}" />
+          </StackPanel>
+        </Button>
+
+        <!-- Picture in picture: mini controls while the mouse is over the window -->
+        <Grid x:Name="PipControls" IsVisible="False" RowDefinitions="Auto,*,Auto" Classes="pipcontrols">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="4" Spacing="2">
+            <Button x:Name="PipBack" Classes="icon pip" ToolTip.Tip="{DynamicResource TipPipBack}">
+              <PathIcon Data="{StaticResource IconPictureInPicture}" />
+            </Button>
+            <Button x:Name="PipClose" Classes="icon pip" ToolTip.Tip="{DynamicResource TipClose}">
+              <PathIcon Data="{StaticResource IconClose}" />
+            </Button>
+          </StackPanel>
+          <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+            <Button x:Name="PipRewind" Classes="icon pip" IsEnabled="{Binding CanSeek}" ToolTip.Tip="{DynamicResource TipPipRewind}">
+              <PathIcon Data="{StaticResource IconRewind}" />
+            </Button>
+            <Button Classes="icon pip big" Command="{Binding TogglePlayCommand}" ToolTip.Tip="{Binding PlayPauseTip}">
+              <Panel>
+                <PathIcon Data="{StaticResource IconPlay}" IsVisible="{Binding IsPaused}" />
+                <PathIcon Data="{StaticResource IconPause}" IsVisible="{Binding !IsPaused}" />
+              </Panel>
+            </Button>
+            <Button x:Name="PipForward" Classes="icon pip" IsEnabled="{Binding CanSeek}" ToolTip.Tip="{DynamicResource TipPipForward}">
+              <PathIcon Data="{StaticResource IconFastForward}" />
+            </Button>
+          </StackPanel>
+          <ctl:SeekBar x:Name="PipSeek" Grid.Row="2" Height="16" Margin="2,0,2,2" ShowPreview="False" Duration="{Binding Duration}"
+                       Position="{Binding Position}" IsEnabled="{Binding CanSeek}" />
+        </Grid>
+
+        <!-- OSD: volume, seek, speed … -->
+        <Border x:Name="OsdBox" Classes="osd" IsVisible="{Binding HasOsd}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,28,0,0" IsHitTestVisible="False">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <PathIcon Data="{Binding OsdIcon, Converter={x:Static ctl:IconConverter.Instance}}" IsVisible="{Binding OsdIcon, Converter={x:Static ObjectConverters.IsNotNull}}" Width="20" Height="20" />
+            <TextBlock Text="{Binding Osd}" IsVisible="{Binding Osd, Converter={x:Static ObjectConverters.IsNotNull}}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Info panel -->
+      <Border Grid.Column="1" Width="300" IsVisible="{Binding ShowInfoPanel}" Classes="sidepanel" Background="{DynamicResource BrushPanel}"
+              BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1,0,0,0" x:Name="InfoPanel">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="16,12,8,4">
+            <TextBlock Text="{DynamicResource InfoTitle}" Classes="h3" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="icon small" Command="{Binding ToggleInfoCommand}" ToolTip.Tip="{DynamicResource TipClose}">
+              <PathIcon Data="{StaticResource IconClose}" />
+            </Button>
+          </Grid>
+          <TextBlock DockPanel.Dock="Top" Text="{DynamicResource InfoEmpty}" Classes="muted small" Margin="16,4" IsVisible="{Binding !HasFile}" />
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding InfoRows}" Margin="16,0,16,16">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:InfoRow">
+                  <StackPanel Margin="0,3">
+                    <TextBlock Text="{Binding Label}" Classes="infoheader" IsVisible="{Binding IsHeader}" />
+                    <StackPanel IsVisible="{Binding IsValue}" Spacing="1">
+                      <TextBlock Text="{Binding Label}" Classes="infolabel" />
+                      <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <!-- Edit panel -->
+      <Border Grid.Column="1" Width="300" IsVisible="{Binding ShowEditPanel}" Classes="sidepanel" Background="{DynamicResource BrushPanel}"
+              BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1,0,0,0">
+        <v:EditPanel DataContext="{Binding Edit}" />
+      </Border>
+
+      <!-- Gallery -->
+      <v:GalleryView Grid.ColumnSpan="2" Classes="page" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsGallery}" DataContext="{Binding Gallery}" />
+
+      <!-- Settings -->
+      <v:SettingsView Grid.ColumnSpan="2" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsSettings}" DataContext="{Binding SettingsPage}" />
+
+      <!-- Toast -->
+      <Border Grid.ColumnSpan="2" Classes="toast" Classes.error="{Binding ToastIsError}" IsVisible="{Binding Toast, Converter={x:Static ObjectConverters.IsNotNull}}"
+              HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24" MaxWidth="620" x:Name="ToastBox">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <PathIcon Data="{StaticResource IconCheckCircleOutline}" Width="18" Height="18" Foreground="{DynamicResource BrushAccent}" IsVisible="{Binding !ToastIsError}" />
+          <PathIcon Data="{StaticResource IconAlertCircleOutline}" Width="18" Height="18" Foreground="{DynamicResource BrushDangerHover}" IsVisible="{Binding ToastIsError}" />
+          <TextBlock Text="{Binding Toast}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ======================================================================= Control bar -->
+    <Border x:Name="ControlBar" Grid.Row="2" Classes="bar controlbar" IsVisible="{Binding ShowPlayerChrome}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="0,1,0,0">
+      <StackPanel Margin="12,4,12,8" Spacing="2">
+        <!-- Trim bar (T): tools, kept length, export mode and save; timeline with thumbnails and cuts -->
+        <Border x:Name="TrimBar" Classes="trimbar" IsVisible="{Binding ShowTrimBar}" Margin="0,0,0,6">
+          <StackPanel DataContext="{Binding Trim}" x:DataType="vm:TrimViewModel" Spacing="6">
+            <Panel>
+              <!-- The pill is centred on the whole bar and only moves aside when the bar gets narrow -->
+              <ctl:CenteredBar IsVisible="{Binding !IsExporting}">
+                <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" HorizontalAlignment="Left">
+                  <Button Classes="icon" Command="{Binding SplitCommand}" ToolTip.Tip="{DynamicResource TipTrimSplit}">
+                    <PathIcon Data="{StaticResource IconContentCut}" />
+                  </Button>
+                  <Button Classes="icon" Command="{Binding SetInCommand}" ToolTip.Tip="{DynamicResource TipTrimIn}">
+                    <PathIcon Data="{StaticResource IconArrowRight}" />
+                  </Button>
+                  <Button Classes="icon" Command="{Binding SetOutCommand}" ToolTip.Tip="{DynamicResource TipTrimOut}">
+                    <PathIcon Data="{StaticResource IconArrowLeft}" />
+                  </Button>
+                  <Button Classes="icon" Command="{Binding ToggleSegmentCommand}" ToolTip.Tip="{DynamicResource TipTrimToggle}">
+                    <PathIcon Data="{StaticResource IconSelectionRemove}" />
+                  </Button>
+                  <Border Classes="divider" Height="20" />
+                  <Button Classes="icon" Command="{Binding UndoCommand}" ToolTip.Tip="{DynamicResource TipUndo}">
+                    <PathIcon Data="{StaticResource IconUndo}" />
+                  </Button>
+                  <Button Classes="icon" Command="{Binding RedoCommand}" ToolTip.Tip="{DynamicResource TipRedo}">
+                    <PathIcon Data="{StaticResource IconRedo}" />
+                  </Button>
+                  <Button Classes="icon" Command="{Binding ResetCommand}" ToolTip.Tip="{DynamicResource TipTrimReset}">
+                    <PathIcon Data="{StaticResource IconRestore}" />
+                  </Button>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <Border Classes="pill tall">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <PathIcon Data="{StaticResource IconContentCut}" />
+                      <TextBlock Text="{Binding KeptText}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Border>
+                  <Border Classes="pill warn" IsVisible="{Binding ShowFfmpegMissing}" ToolTip.Tip="{DynamicResource ErrFfmpegMissing}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <PathIcon Data="{StaticResource IconAlertCircleOutline}" />
+                      <TextBlock Text="{DynamicResource PillFfmpegMissing}" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Right">
+                  <Border Classes="switchpill" ToolTip.Tip="{DynamicResource TipTrimPreview}">
+                    <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="8">
+                      <TextBlock Text="{DynamicResource TrimPreviewLabel}" VerticalAlignment="Center" />
+                      <ToggleSwitch Grid.Column="1" IsChecked="{Binding PreviewSkip}" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" />
+                    </Grid>
+                  </Border>
+                  <ComboBox Classes="std" Width="200" ItemsSource="{Binding ModeChoices}" SelectedItem="{Binding Mode}" ToolTip.Tip="{Binding ModeHint}">
+                    <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:IChoice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <Button Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleTrimCommand}" Width="44" Padding="0"
+                          HorizontalContentAlignment="Center" ToolTip.Tip="{DynamicResource TipTrimClose}">
+                    <PathIcon Data="{StaticResource IconClose}" Width="16" Height="16" />
+                  </Button>
+                  <SplitButton x:Name="TrimSave" Classes="primary" Command="{Binding SaveDefaultCommand}" IsEnabled="{Binding CanExport}" ToolTip.Tip="{DynamicResource TipTrimSave}">
+                    <ctl:IconLabel Icon="{StaticResource IconContentSaveOutline}" Text="{DynamicResource BtnTrimSaveCopy}" />
+                    <SplitButton.Flyout>
+                      <MenuFlyout Placement="TopEdgeAlignedRight">
+                        <MenuItem Header="{DynamicResource MenuTrimSaveCopy}" Command="{Binding SaveCopyCommand}" InputGesture="Ctrl+S">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource IconContentCopy}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource MenuTrimOverwrite}" Command="{Binding SaveOverwriteCommand}" IsEnabled="{Binding CanOverwrite}">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource IconContentSaveOutline}" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{DynamicResource MenuTrimSaveAs}" Command="{Binding SaveAsCommand}" InputGesture="Ctrl+Shift+S">
+                          <MenuItem.Icon><PathIcon Data="{StaticResource IconContentSaveEditOutline}" /></MenuItem.Icon>
+                        </MenuItem>
+                      </MenuFlyout>
+                    </SplitButton.Flyout>
+                  </SplitButton>
+                </StackPanel>
+              </ctl:CenteredBar>
+
+              <!-- Export running -->
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" IsVisible="{Binding IsExporting}" MinHeight="36">
+                <TextBlock Text="{Binding ProgressText}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                <ProgressBar Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding Progress}" VerticalAlignment="Center" Height="6" MinHeight="6" />
+                <TextBlock Grid.Column="2" Text="{Binding PercentText}" Classes="time" VerticalAlignment="Center" MinWidth="44" TextAlignment="Right" />
+                <Button Grid.Column="3" Classes="std" Command="{Binding CancelExportCommand}">
+                  <ctl:IconLabel Icon="{StaticResource IconClose}" Text="{DynamicResource BtnCancel}" />
+                </Button>
+              </Grid>
+            </Panel>
+
+            <ctl:Timeline x:Name="TrimTimeline" Trim="{Binding}" Position="{Binding $parent[Window].((vm:MainViewModel)DataContext).Position}"
+                          IsEnabled="{Binding !IsExporting}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Filmstrip: the videos of the folder -->
+        <Border Classes="filmstrip bottompanel" IsVisible="{Binding ShowFilmstripBar}" Margin="0,0,0,4">
+          <ListBox x:Name="FilmList" ItemsSource="{Binding Files}" Classes="filmstrip" SelectionMode="Single"
+                   ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.IsScrollInertiaEnabled="True">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate><VirtualizingStackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="files:MediaFileInfo">
+                <StackPanel Width="132" Spacing="3" ToolTip.Tip="{Binding Name}">
+                  <Border Classes="thumbframe" Height="74" ClipToBounds="True">
+                    <Panel>
+                      <PathIcon Data="{StaticResource IconVideoOutline}" Classes="thumbplaceholder" />
+                      <ctl:ThumbImage File="{Binding}" />
+                    </Panel>
+                  </Border>
+                  <TextBlock Text="{Binding Name}" Classes="small" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Border>
+
+        <!-- Seek row -->
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <TextBlock Text="{Binding PositionText}" Classes="time" VerticalAlignment="Center" MinWidth="52" TextAlignment="Right" />
+          <ctl:SeekBar x:Name="Seek" Grid.Column="1" Duration="{Binding Duration}" Position="{Binding Position}" Marks="{Binding ChapterMarks}" IsEnabled="{Binding CanSeek}" />
+          <Button x:Name="RemainingButton" Grid.Column="2" Classes="timebutton" ToolTip.Tip="{DynamicResource TipRemaining}">
+            <TextBlock Text="{Binding DurationText}" Classes="time" MinWidth="52" />
+          </Button>
+        </Grid>
+
+        <!-- Buttons: sound left, transport centre, options right -->
+        <Grid ColumnDefinitions="*,Auto,*">
+          <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+            <ToggleButton Classes="icon" IsChecked="{Binding ShowFilmstrip, Mode=OneWay}" Command="{Binding ToggleFilmstripCommand}" IsEnabled="{Binding HasFile}"
+                          ToolTip.Tip="{DynamicResource TipFilmstrip}">
+              <PathIcon Data="{StaticResource IconFilmstrip}" />
+            </ToggleButton>
+            <Border Classes="divider" Height="20" />
+            <Button x:Name="EqButton" Classes="icon eq" Classes.active="{Binding Equalizer.IsActive}" IsVisible="{Binding ShowEqualizerButton}"
+                    ToolTip.Tip="{DynamicResource TipEqualizer}">
+              <Panel>
+                <PathIcon Data="{StaticResource IconEqualizer}" />
+                <Ellipse Classes="activedot" Width="6" Height="6" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-4,0" />
+              </Panel>
+              <Button.Flyout>
+                <Flyout Placement="TopEdgeAlignedLeft" ShowMode="Standard">
+                  <v:EqualizerPanel DataContext="{Binding Equalizer}" />
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+            <Button x:Name="MuteButton" Classes="icon" Command="{Binding ToggleMuteCommand}" ToolTip.Tip="{Binding MuteTip}">
+              <PathIcon Data="{Binding VolumeIcon, Converter={x:Static ctl:IconConverter.Instance}}" />
+            </Button>
+            <Slider x:Name="VolumeSlider" Classes="volume" Classes.boost="{Binding IsBoosted}" Width="120" Minimum="0" Maximum="{Binding MaxVolume}"
+                    Value="{Binding VolumeSlider}" VerticalAlignment="Center" ToolTip.Tip="{Binding VolumeText}" ctl:WheelStep.Step="5" />
+            <TextBlock Text="{Binding VolumeText}" Classes="small muted" VerticalAlignment="Center" Margin="6,0,0,0" MinWidth="40" />
+          </StackPanel>
+
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <Button Classes="icon" Command="{Binding PreviousCommand}" IsEnabled="{Binding HasFile}" ToolTip.Tip="{DynamicResource TipPrevious}">
+              <PathIcon Data="{StaticResource IconSkipPrevious}" />
+            </Button>
+            <Button Classes="icon" Command="{Binding SeekBackwardCommand}" IsEnabled="{Binding CanSeek}" ToolTip.Tip="{DynamicResource TipSeekBack}">
+              <PathIcon Data="{StaticResource IconRewind}" />
+            </Button>
+            <Button x:Name="PlayButton" Classes="play" Command="{Binding TogglePlayCommand}" IsEnabled="{Binding HasFile}" ToolTip.Tip="{Binding PlayPauseTip}">
+              <Panel>
+                <PathIcon Classes="playglyph" Classes.shown="{Binding IsPaused}" Data="{StaticResource IconPlay}" />
+                <PathIcon Classes="playglyph" Classes.shown="{Binding !IsPaused}" Data="{StaticResource IconPause}" />
+              </Panel>
+            </Button>
+            <Button Classes="icon" Command="{Binding SeekForwardCommand}" IsEnabled="{Binding CanSeek}" ToolTip.Tip="{DynamicResource TipSeekForward}">
+              <PathIcon Data="{StaticResource IconFastForward}" />
+            </Button>
+            <Button Classes="icon" Command="{Binding NextCommand}" IsEnabled="{Binding HasNext}" ToolTip.Tip="{DynamicResource TipNext}">
+              <PathIcon Data="{StaticResource IconSkipNext}" />
+            </Button>
+          </StackPanel>
+
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <!-- Speed -->
+            <DropDownButton Classes="tool speed" Classes.changed="{Binding IsSpeedChanged}" IsEnabled="{Binding HasFile}" IsVisible="{Binding ShowSpeedButton}" ToolTip.Tip="{DynamicResource TipSpeed}">
+              <TextBlock Text="{Binding SpeedText}" MinWidth="34" TextAlignment="Center" />
+              <DropDownButton.Flyout>
+                <MenuFlyout Placement="TopEdgeAlignedRight" ItemsSource="{Binding SpeedItems}">
+                  <MenuFlyout.ItemContainerTheme>
+                    <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:SpeedItem">
+                      <Setter Property="Header" Value="{Binding Label}" />
+                      <Setter Property="Command" Value="{Binding Command}" />
+                      <Setter Property="CommandParameter" Value="{Binding Speed}" />
+                      <Setter Property="ToggleType" Value="Radio" />
+                      <Setter Property="IsChecked" Value="{Binding IsSelected, Mode=OneWay}" />
+                    </ControlTheme>
+                  </MenuFlyout.ItemContainerTheme>
+                </MenuFlyout>
+              </DropDownButton.Flyout>
+            </DropDownButton>
+
+            <!-- Chapters -->
+            <DropDownButton Classes="tool iconmenu" IsVisible="{Binding HasChapters}" ToolTip.Tip="{DynamicResource TipChapters}">
+              <PathIcon Data="{StaticResource IconFormatListBulleted}" />
+              <DropDownButton.Flyout>
+                <MenuFlyout Placement="TopEdgeAlignedRight" ItemsSource="{Binding Chapters}">
+                  <MenuFlyout.ItemContainerTheme>
+                    <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:ChapterItem">
+                      <Setter Property="Header" Value="{Binding Label}" />
+                      <Setter Property="Command" Value="{Binding Command}" />
+                      <Setter Property="CommandParameter" Value="{Binding}" />
+                    </ControlTheme>
+                  </MenuFlyout.ItemContainerTheme>
+                </MenuFlyout>
+              </DropDownButton.Flyout>
+            </DropDownButton>
+
+            <!-- Audio tracks -->
+            <DropDownButton Classes="tool iconmenu" IsVisible="{Binding ShowAudioTrackButton}" ToolTip.Tip="{DynamicResource TipAudioTrack}">
+              <PathIcon Data="{StaticResource IconHeadphones}" />
+              <DropDownButton.Flyout>
+                <MenuFlyout Placement="TopEdgeAlignedRight" ItemsSource="{Binding AudioTracks}">
+                  <MenuFlyout.ItemContainerTheme>
+                    <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:TrackItem">
+                      <Setter Property="Header" Value="{Binding Label}" />
+                      <Setter Property="Command" Value="{Binding Command}" />
+                      <Setter Property="CommandParameter" Value="{Binding}" />
+                      <Setter Property="ToggleType" Value="Radio" />
+                      <Setter Property="IsChecked" Value="{Binding IsSelected, Mode=OneWay}" />
+                    </ControlTheme>
+                  </MenuFlyout.ItemContainerTheme>
+                </MenuFlyout>
+              </DropDownButton.Flyout>
+            </DropDownButton>
+
+            <!-- Subtitles -->
+            <DropDownButton x:Name="SubtitleButton" Classes="tool iconmenu" IsEnabled="{Binding HasFile}" IsVisible="{Binding ShowSubtitleButton}" ToolTip.Tip="{DynamicResource TipSubtitles}">
+              <PathIcon Data="{StaticResource IconSubtitlesOutline}" />
+              <DropDownButton.Flyout>
+                <MenuFlyout Placement="TopEdgeAlignedRight" ItemsSource="{Binding SubtitleTracks}">
+                  <MenuFlyout.ItemContainerTheme>
+                    <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:TrackItem">
+                      <Setter Property="Header" Value="{Binding Label}" />
+                      <Setter Property="Command" Value="{Binding Command}" />
+                      <Setter Property="CommandParameter" Value="{Binding}" />
+                      <Setter Property="ToggleType" Value="Radio" />
+                      <Setter Property="IsChecked" Value="{Binding IsSelected, Mode=OneWay}" />
+                    </ControlTheme>
+                  </MenuFlyout.ItemContainerTheme>
+                </MenuFlyout>
+              </DropDownButton.Flyout>
+            </DropDownButton>
+
+            <ToggleButton Classes="icon" IsChecked="{Binding IsShuffle, Mode=OneWay}" Command="{Binding ToggleShuffleCommand}" ToolTip.Tip="{DynamicResource TipShuffle}">
+              <PathIcon Data="{StaticResource IconShuffleVariant}" />
+            </ToggleButton>
+            <!-- Repeat: off → all → this video → off -->
+            <ToggleButton Classes="icon" IsChecked="{Binding RepeatActive, Mode=OneWay}" Command="{Binding CycleRepeatCommand}" ToolTip.Tip="{Binding RepeatTip}">
+              <PathIcon Data="{Binding RepeatIcon, Converter={x:Static ctl:IconConverter.Instance}}" />
+            </ToggleButton>
+            <Border Classes="divider" Height="20" />
+            <Button Classes="icon" Command="{Binding ToggleFullScreenCommand}" ToolTip.Tip="{DynamicResource TipFullScreen}">
+              <Panel>
+                <PathIcon x:Name="FullIcon" Data="{StaticResource IconFullscreen}" />
+              </Panel>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- ======================================================================= Keyboard overlay (F1 / ?) -->
+    <Border x:Name="ShortcutOverlay" Grid.Row="0" Grid.RowSpan="3" IsVisible="{Binding ShowShortcuts}" Background="#B0000000">
+      <Border Classes="card shortcuts" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="32" MaxWidth="1040">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,12">
+            <PathIcon Data="{StaticResource IconKeyboardOutline}" Width="20" Height="20" Margin="0,0,10,0" />
+            <TextBlock Grid.Column="1" Text="{DynamicResource ScTitle}" Classes="h3" VerticalAlignment="Center" />
+            <Button Grid.Column="2" Classes="icon small" Command="{Binding ToggleShortcutsCommand}" ToolTip.Tip="{DynamicResource TipClose}">
+              <PathIcon Data="{StaticResource IconClose}" />
+            </Button>
+          </Grid>
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding ShortcutGroups}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ShortcutGroup">
+                  <StackPanel Width="350" Margin="0,0,16,16" Spacing="4">
+                    <TextBlock Text="{Binding Title}" Classes="infoheader" />
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ShortcutRow">
+                          <Grid ColumnDefinitions="176,*" Margin="0,2">
+                            <Border Classes="keycap" HorizontalAlignment="Left" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Keys}" />
+                            </Border>
+                            <TextBlock Grid.Column="1" Text="{Binding Text}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="8,0,0,0" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Border>
+  </Grid>
+</Window>

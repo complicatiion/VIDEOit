@@ -1,0 +1,153 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:VIDEOit.App.ViewModels"
+        xmlns:ctl="using:VIDEOit.App.Controls"
+        x:Class="VIDEOit.App.Views.ConvertWindow"
+        x:DataType="vm:ConvertViewModel"
+        Title="{DynamicResource ConvTitle}"
+        Icon="/Assets/videoit.ico"
+        Width="900" Height="620" MinWidth="720" MinHeight="460"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BrushCanvas}">
+
+  <Window.Styles>
+    <!-- Option fields fill the options column -->
+    <Style Selector="ComboBox.std, NumericUpDown.std">
+      <Setter Property="Width" Value="NaN" />
+    </Style>
+  </Window.Styles>
+
+  <Grid ColumnDefinitions="*,320" RowDefinitions="*,Auto">
+    <!-- Files -->
+    <DockPanel Margin="20,16,10,8">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <PathIcon Data="{StaticResource IconSwapHorizontal}" Width="20" Height="20" />
+          <TextBlock Text="{DynamicResource ConvTitle}" Classes="h2" VerticalAlignment="Center" />
+          <Border Classes="pill" VerticalAlignment="Center"><TextBlock Text="{Binding SummaryText}" /></Border>
+        </StackPanel>
+        <Button Grid.Column="1" Classes="std" Command="{Binding AddFilesCommand}" IsEnabled="{Binding CanEdit}">
+          <ctl:IconLabel Icon="{StaticResource IconPlus}" Text="{DynamicResource ConvAdd}" />
+        </Button>
+      </Grid>
+      <Border DockPanel.Dock="Top" Classes="pill warn" IsVisible="{Binding FfmpegMissing}" HorizontalAlignment="Left" Margin="0,0,0,8">
+        <TextBlock Text="{DynamicResource ErrFfmpegMissing}" TextWrapping="Wrap" />
+      </Border>
+      <Border Classes="card" Padding="6">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Items}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ConvertJobItem">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="8,6">
+                  <Panel Width="20" VerticalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconVideoOutline}" Width="18" Height="18" IsVisible="{Binding IsWaiting}" Opacity="0.7" />
+                    <PathIcon Data="{StaticResource IconProgressClock}" Width="18" Height="18" IsVisible="{Binding IsRunning}" Foreground="{DynamicResource BrushAccent}" />
+                    <PathIcon Data="{StaticResource IconCheckCircle}" Width="18" Height="18" IsVisible="{Binding IsDone}" Foreground="{DynamicResource BrushAccent}" />
+                    <PathIcon Data="{StaticResource IconAlertCircleOutline}" Width="18" Height="18" IsVisible="{Binding IsFailed}" Foreground="#E5534B" />
+                  </Panel>
+                  <StackPanel Grid.Column="1" Spacing="3" ToolTip.Tip="{Binding Path}">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}" Height="4" MinHeight="4" IsVisible="{Binding IsRunning}" />
+                    <TextBlock Text="{Binding Status}" Classes="small muted" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                    <Button Classes="icon small" IsVisible="{Binding IsDone}" ToolTip.Tip="{DynamicResource MenuShowInExplorer}"
+                            Command="{Binding $parent[Window].((vm:ConvertViewModel)DataContext).ShowResultCommand}" CommandParameter="{Binding}">
+                      <PathIcon Data="{StaticResource IconFolderOpenOutline}" />
+                    </Button>
+                    <Button Classes="icon small" IsVisible="{Binding !IsRunning}" ToolTip.Tip="{DynamicResource BtnRemove}"
+                            Command="{Binding $parent[Window].((vm:ConvertViewModel)DataContext).RemoveCommand}" CommandParameter="{Binding}">
+                      <PathIcon Data="{StaticResource IconClose}" />
+                    </Button>
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Border>
+    </DockPanel>
+
+    <!-- Options -->
+    <ScrollViewer Grid.Column="1" Margin="10,16,20,8">
+      <StackPanel Spacing="10" IsEnabled="{Binding CanEdit}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <TextBlock Text="{DynamicResource ConvFormat}" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <ctl:HintIcon Text="{Binding FormatHint}" />
+        </StackPanel>
+        <ComboBox Classes="std" HorizontalAlignment="Stretch" ItemsSource="{Binding Formats}" SelectedItem="{Binding Format}">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:IChoice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <StackPanel Spacing="6" IsVisible="{Binding ShowQuality}">
+          <TextBlock Text="{DynamicResource ConvQuality}" FontWeight="SemiBold" />
+          <ComboBox Classes="std" HorizontalAlignment="Stretch" ItemsSource="{Binding Qualities}" SelectedItem="{Binding Quality}">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:IChoice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+        <StackPanel Spacing="6" IsVisible="{Binding ShowHeight}">
+          <TextBlock Text="{DynamicResource ConvHeight}" FontWeight="SemiBold" />
+          <ComboBox Classes="std" HorizontalAlignment="Stretch" ItemsSource="{Binding Heights}" SelectedItem="{Binding MaxHeight}">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:IChoice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+        <StackPanel Spacing="6" IsVisible="{Binding ShowEmail}">
+          <TextBlock Text="{DynamicResource ConvEmailSize}" FontWeight="SemiBold" />
+          <NumericUpDown Classes="std" HorizontalAlignment="Stretch" Value="{Binding EmailMb}" Minimum="2" Maximum="500" Increment="1" FormatString="0 MB" />
+        </StackPanel>
+        <StackPanel Spacing="6" IsVisible="{Binding ShowClip}">
+          <TextBlock Text="{DynamicResource ConvClipStart}" FontWeight="SemiBold" />
+          <NumericUpDown Classes="std" HorizontalAlignment="Stretch" Value="{Binding ClipStart}" Minimum="0" Maximum="86400" Increment="1" FormatString="0.0 s" />
+          <TextBlock Text="{DynamicResource ConvClipLength}" FontWeight="SemiBold" />
+          <NumericUpDown Classes="std" HorizontalAlignment="Stretch" Value="{Binding ClipLength}" Minimum="0.5" Maximum="60" Increment="1" FormatString="0.0 s" />
+        </StackPanel>
+
+        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding CanApplyEdits}">
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <TextBlock Text="{DynamicResource ConvApplyEdits}" VerticalAlignment="Center" />
+            <ctl:HintIcon Text="{DynamicResource ConvApplyEditsHint}" />
+          </StackPanel>
+          <ToggleSwitch Grid.Column="1" IsChecked="{Binding ApplyEdits}" OnContent="" OffContent="" MinWidth="0" Margin="0,0,-10,0" />
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ShowEncoder}">
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <TextBlock Text="{DynamicResource ConvUseGpu}" VerticalAlignment="Center" />
+            <ctl:HintIcon Text="{DynamicResource ConvUseGpuHint}" />
+          </StackPanel>
+          <ToggleSwitch Grid.Column="1" IsChecked="{Binding UseHardware}" OnContent="" OffContent="" MinWidth="0" Margin="0,0,-10,0" />
+        </Grid>
+        <Border Classes="pill" HorizontalAlignment="Stretch" IsVisible="{Binding ShowEncoder}">
+          <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+            <PathIcon Data="{StaticResource IconChip}" />
+            <TextBlock Text="{Binding EncoderText}" />
+          </StackPanel>
+        </Border>
+
+        <TextBlock Text="{DynamicResource ConvOutput}" FontWeight="SemiBold" Margin="0,6,0,0" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+          <Button Classes="std" HorizontalAlignment="Stretch" Command="{Binding ChooseOutputCommand}" ToolTip.Tip="{Binding OutputText}">
+            <ctl:IconLabel Icon="{StaticResource IconFolderOpenOutline}" Text="{Binding OutputText}" />
+          </Button>
+          <Button Grid.Column="1" Classes="icon small" Command="{Binding ClearOutputCommand}" IsVisible="{Binding HasOutputFolder}" ToolTip.Tip="{DynamicResource BtnRemove}">
+            <PathIcon Data="{StaticResource IconClose}" />
+          </Button>
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Buttons: main action right -->
+    <!-- The line sits on the top edge of the button row (the style's 10 px margin would put it right onto the buttons). -->
+    <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="hdivider" VerticalAlignment="Top" Margin="0" />
+    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="20,14,20,16">
+      <Button Classes="std" Command="{Binding CancelCommand}" MinWidth="140" HorizontalContentAlignment="Center">
+        <Panel>
+          <ctl:IconLabel Icon="{StaticResource IconStop}" Text="{DynamicResource BtnCancel}" IsVisible="{Binding IsRunning}" />
+          <ctl:IconLabel Icon="{StaticResource IconClose}" Text="{DynamicResource BtnClose}" IsVisible="{Binding !IsRunning}" />
+        </Panel>
+      </Button>
+      <Button Classes="std primary" Command="{Binding StartCommand}" IsEnabled="{Binding CanStart}" MinWidth="160" HorizontalContentAlignment="Center">
+        <ctl:IconLabel Icon="{StaticResource IconPlay}" Text="{DynamicResource ConvStart}" />
+      </Button>
+    </StackPanel>
+  </Grid>
+</Window>

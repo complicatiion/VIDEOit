@@ -1,0 +1,91 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- VIDEOit design tokens. Neutral colors per theme; the accent brushes (BrushAccent, BrushAccentFill …) are set at runtime by
+       ThemeService (VIDEOit blue #3B82F6 or the Windows accent, contrast-checked). Text tokens ≥ 4.5:1 (WCAG AA). -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <Color x:Key="ColorCanvas">#191919</Color>
+      <Color x:Key="ColorBar">#202020</Color>
+      <Color x:Key="ColorPanel">#242426</Color>
+      <Color x:Key="ColorSurface">#2C2C2F</Color>
+      <Color x:Key="ColorSurfaceHover">#36363A</Color>
+      <Color x:Key="ColorBorder">#3A3A3E</Color>
+      <Color x:Key="ColorTextPrimary">#F2F2F3</Color>
+      <Color x:Key="ColorTextSecondary">#A9A9AF</Color>
+      <Color x:Key="ColorTextDisabled">#707076</Color>
+      <Color x:Key="ColorChecker1">#3A3A3A</Color>
+      <Color x:Key="ColorChecker2">#2C2C2C</Color>
+      <SolidColorBrush x:Key="BrushCanvas" Color="#191919" />
+      <SolidColorBrush x:Key="BrushBar" Color="#202020" />
+      <SolidColorBrush x:Key="BrushPanel" Color="#242426" />
+      <SolidColorBrush x:Key="BrushSurface" Color="#2C2C2F" />
+      <SolidColorBrush x:Key="BrushSurfaceHover" Color="#36363A" />
+      <SolidColorBrush x:Key="BrushBorder" Color="#3A3A3E" />
+      <SolidColorBrush x:Key="BrushTextPrimary" Color="#F2F2F3" />
+      <SolidColorBrush x:Key="BrushTextSecondary" Color="#A9A9AF" />
+      <SolidColorBrush x:Key="BrushTextDisabled" Color="#707076" />
+      <SolidColorBrush x:Key="BrushOverlay" Color="#CC1E1E20" />
+      <SolidColorBrush x:Key="BrushDanger" Color="#B91C1C" />
+      <SolidColorBrush x:Key="BrushDangerHover" Color="#DC2626" />
+      <SolidColorBrush x:Key="BrushDangerPressed" Color="#991B1B" />
+      <SolidColorBrush x:Key="BrushWarning" Color="#F5B740" />
+      <SolidColorBrush x:Key="BrushWarningSoft" Color="#393023" />
+      <SolidColorBrush x:Key="BrushSuccess" Color="#4ADE80" />
+      <SolidColorBrush x:Key="BrushSeekRail" Color="#4A4A50" />
+      <SolidColorBrush x:Key="BrushSeekMark" Color="#202020" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <Color x:Key="ColorCanvas">#F2F2F3</Color>
+      <Color x:Key="ColorBar">#FAFAFA</Color>
+      <Color x:Key="ColorPanel">#FFFFFF</Color>
+      <Color x:Key="ColorSurface">#EEEEF1</Color>
+      <Color x:Key="ColorSurfaceHover">#E3E3E8</Color>
+      <Color x:Key="ColorBorder">#D6D6DC</Color>
+      <Color x:Key="ColorTextPrimary">#1A1A1C</Color>
+      <Color x:Key="ColorTextSecondary">#55555C</Color>
+      <Color x:Key="ColorTextDisabled">#8A8A90</Color>
+      <Color x:Key="ColorChecker1">#FFFFFF</Color>
+      <Color x:Key="ColorChecker2">#E4E4E4</Color>
+      <SolidColorBrush x:Key="BrushCanvas" Color="#F2F2F3" />
+      <SolidColorBrush x:Key="BrushBar" Color="#FAFAFA" />
+      <SolidColorBrush x:Key="BrushPanel" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="BrushSurface" Color="#EEEEF1" />
+      <SolidColorBrush x:Key="BrushSurfaceHover" Color="#E3E3E8" />
+      <SolidColorBrush x:Key="BrushBorder" Color="#D6D6DC" />
+      <SolidColorBrush x:Key="BrushTextPrimary" Color="#1A1A1C" />
+      <SolidColorBrush x:Key="BrushTextSecondary" Color="#55555C" />
+      <SolidColorBrush x:Key="BrushTextDisabled" Color="#8A8A90" />
+      <SolidColorBrush x:Key="BrushOverlay" Color="#EEFFFFFF" />
+      <SolidColorBrush x:Key="BrushDanger" Color="#B91C1C" />
+      <SolidColorBrush x:Key="BrushDangerHover" Color="#DC2626" />
+      <SolidColorBrush x:Key="BrushDangerPressed" Color="#991B1B" />
+      <SolidColorBrush x:Key="BrushWarning" Color="#B45309" />
+      <SolidColorBrush x:Key="BrushWarningSoft" Color="#FEF3C7" />
+      <SolidColorBrush x:Key="BrushSuccess" Color="#15803D" />
+      <SolidColorBrush x:Key="BrushSeekRail" Color="#C9C9D1" />
+      <SolidColorBrush x:Key="BrushSeekMark" Color="#FAFAFA" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- Accent defaults (replaced at runtime by ThemeService) -->
+  <Color x:Key="ColorAccent">#3B82F6</Color>
+  <SolidColorBrush x:Key="BrushAccent" Color="#3B82F6" />
+  <SolidColorBrush x:Key="BrushAccentText" Color="#60A5FA" />
+  <SolidColorBrush x:Key="BrushAccentFill" Color="#2563EB" />
+  <SolidColorBrush x:Key="BrushAccentFillHover" Color="#3B82F6" />
+  <SolidColorBrush x:Key="BrushAccentFillPressed" Color="#1D4ED8" />
+  <SolidColorBrush x:Key="BrushOnAccent" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="BrushAccentSoft" Color="#1E2A44" />
+  <SolidColorBrush x:Key="BrushAccentSelection" Color="#463B82F6" />
+
+  <!-- Brand gradient (logo, empty state) -->
+  <LinearGradientBrush x:Key="BrushBrandGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#60A5FA" />
+    <GradientStop Offset="0.5" Color="#3B82F6" />
+    <GradientStop Offset="1" Color="#1E3A8A" />
+  </LinearGradientBrush>
+
+  <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, Courier New</FontFamily>
+
+</ResourceDictionary>

@@ -1,0 +1,996 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="using:VIDEOit.App.Controls">
+
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource BrushBar}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="Window.dialog">
+    <Setter Property="Background" Value="{DynamicResource BrushPanel}" />
+  </Style>
+
+  <!-- ===================================================== Text -->
+  <Style Selector="TextBlock.h1">
+    <Setter Property="FontSize" Value="24" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.h2">
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.h3">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.section">
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}" />
+    <Setter Property="Margin" Value="0,14,0,6" />
+  </Style>
+  <Style Selector="TextBlock.muted, SelectableTextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+  </Style>
+  <Style Selector="TextBlock.small">
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="TextBlock.body">
+    <Setter Property="LineHeight" Value="20" />
+  </Style>
+  <Style Selector="TextBlock.error">
+    <Setter Property="Foreground" Value="{DynamicResource BrushDangerHover}" />
+  </Style>
+  <Style Selector="TextBlock.mono, SelectableTextBlock.mono">
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+  </Style>
+
+  <!-- ===================================================== Surfaces -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource BrushPanel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="18,14" />
+  </Style>
+  <Style Selector="Border.bar">
+    <Setter Property="Background" Value="{DynamicResource BrushBar}" />
+  </Style>
+  <Style Selector="Border.divider">
+    <Setter Property="Background" Value="{DynamicResource BrushBorder}" />
+    <Setter Property="Width" Value="1" />
+    <Setter Property="Margin" Value="6,8" />
+  </Style>
+  <Style Selector="Border.hdivider">
+    <Setter Property="Background" Value="{DynamicResource BrushBorder}" />
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Margin" Value="0,10" />
+  </Style>
+  <Style Selector="Border.toast">
+    <Setter Property="Background" Value="{DynamicResource BrushPanel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="14,10" />
+    <Setter Property="BoxShadow" Value="0 6 24 0 #50000000" />
+  </Style>
+  <Style Selector="Border.toast.error">
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushDangerHover}" />
+  </Style>
+  <Style Selector="Border.pill">
+    <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="10,3" />
+  </Style>
+  <!-- Pill as high as a switch pill (trim bar: kept parts next to the preview switch) -->
+  <Style Selector="Border.pill.tall">
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="MinHeight" Value="32" />
+  </Style>
+  <!-- A-B repeat pill over the video -->
+  <Style Selector="Button.abpill">
+    <Setter Property="Background" Value="#C8141416" />
+    <Setter Property="Foreground" Value="#F2F2F3" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="10,4" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="Button.abpill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#E0202024" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+  <Style Selector="Button.abpill PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource BrushAccent}" />
+  </Style>
+  <!-- Picture in picture: mini controls -->
+  <Style Selector="Grid.pipcontrols">
+    <Setter Property="Background">
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#80000000" />
+        <GradientStop Offset="0.35" Color="#20000000" />
+        <GradientStop Offset="0.65" Color="#20000000" />
+        <GradientStop Offset="1" Color="#A0000000" />
+      </LinearGradientBrush>
+    </Setter>
+  </Style>
+  <Style Selector="Button.pip">
+    <Setter Property="Foreground" Value="#F2F2F3" />
+    <Setter Property="Background" Value="#60000000" />
+    <Setter Property="CornerRadius" Value="999" />
+  </Style>
+  <Style Selector="Button.pip PathIcon">
+    <Setter Property="Foreground" Value="#F2F2F3" />
+  </Style>
+  <Style Selector="Button.pip.big">
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="44" />
+  </Style>
+  <Style Selector="Button.pip.big PathIcon">
+    <Setter Property="Width" Value="22" />
+    <Setter Property="Height" Value="22" />
+  </Style>
+  <!-- Keyboard overlay -->
+  <Style Selector="Border.card.shortcuts">
+    <Setter Property="Background" Value="{DynamicResource BrushPanel}" />
+    <Setter Property="Padding" Value="20,16,8,4" />
+    <Setter Property="MaxHeight" Value="720" />
+  </Style>
+  <Style Selector="Border.keycap">
+    <!-- One width for all keys (the longest, "Strg+Umschalt+ + / −"), text left -->
+    <Setter Property="Width" Value="168" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+    <Setter Property="BorderThickness" Value="1,1,1,2" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="Padding" Value="7,2" />
+  </Style>
+  <Style Selector="Border.keycap TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Border.notice">
+    <Setter Property="Background" Value="{DynamicResource BrushWarningSoft}" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="12,8" />
+  </Style>
+  <Style Selector="Border.accentnotice">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="12,8" />
+  </Style>
+
+  <!-- ===================================================== IconLabel: icon left of the text -->
+  <Style Selector="ctl|IconLabel">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <PathIcon Data="{TemplateBinding Icon}"
+                    Width="{TemplateBinding IconSize}"
+                    Height="{TemplateBinding IconSize}"
+                    Foreground="{TemplateBinding Foreground}"
+                    VerticalAlignment="Center" />
+          <TextBlock Text="{TemplateBinding Text}" VerticalAlignment="Center" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- ===================================================== Buttons -->
+  <Style Selector="Button, ToggleButton, RepeatButton, DropDownButton, SplitButton">
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <!-- Uniform widths: settings/dialog buttons and inputs -->
+  <Style Selector="Button.std, DropDownButton.std, SplitButton.std">
+    <Setter Property="MinWidth" Value="160" />
+  </Style>
+  <Style Selector="ComboBox.std, TextBox.std, NumericUpDown.std">
+    <Setter Property="Width" Value="220" />
+  </Style>
+  <Style Selector="Button.wide, DropDownButton.wide">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentFill}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+  </Style>
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentFillHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+  </Style>
+  <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentFillPressed}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+  </Style>
+  <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushTextDisabled}" />
+  </Style>
+  <Style Selector="DropDownButton.primary">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentFill}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+  </Style>
+  <Style Selector="DropDownButton.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentFillHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+  </Style>
+  <Style Selector="DropDownButton.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentFillPressed}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+  </Style>
+  <Style Selector="DropDownButton.primary PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+  </Style>
+  <Style Selector="DropDownButton">
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+  <Style Selector="Button.danger">
+    <Setter Property="Background" Value="{DynamicResource BrushDanger}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+  <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushDangerHover}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+  <Style Selector="Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushDangerPressed}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+
+  <!-- Flat tool button (toolbars): no backdrop, soft tint on hover -->
+  <Style Selector="Button.tool, ToggleButton.tool, DropDownButton.tool">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
+  </Style>
+  <Style Selector="Button.tool:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ToggleButton.tool:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}" />
+  </Style>
+
+  <!-- Icon-only button -->
+  <Style Selector="Button.icon, ToggleButton.icon">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Width" Value="36" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.icon PathIcon, ToggleButton.icon PathIcon">
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="18" />
+  </Style>
+  <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
+  </Style>
+  <Style Selector="Button.icon:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <!-- Greyed out without a video (still frame, info …) – same as the toggle buttons. -->
+  <Style Selector="Button.icon:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+  <Style Selector="ToggleButton.icon:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}" />
+  </Style>
+  <Style Selector="ToggleButton.icon.accentfill:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentFill}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+  </Style>
+  <Style Selector="Button.icon.small, ToggleButton.icon.small">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+  </Style>
+  <Style Selector="Button.icon.small PathIcon">
+    <Setter Property="Width" Value="15" />
+    <Setter Property="Height" Value="15" />
+  </Style>
+
+  <!-- Round navigation arrows over the image -->
+
+  <!-- Tabs of the editor (segment style) -->
+  <Style Selector="RadioButton.tab">
+    <Setter Property="Padding" Value="14,8" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Border" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="6">
+          <StackPanel Spacing="4">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" />
+            <Border Name="PART_Marker" Height="3" Width="20" CornerRadius="2" Background="Transparent" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="RadioButton.tab:pointerover /template/ Border#PART_Border">
+    <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
+  </Style>
+  <Style Selector="RadioButton.tab:checked /template/ Border#PART_Marker">
+    <Setter Property="Background" Value="{DynamicResource BrushAccent}" />
+  </Style>
+  <Style Selector="RadioButton.tab:checked">
+    <Setter Property="Foreground" Value="{DynamicResource BrushTextPrimary}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- ===================================================== Inputs: accent instead of system blue -->
+  <Style Selector="Slider">
+    <Setter Property="MinHeight" Value="28" />
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="MinWidth" Value="150" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ComboBox /template/ PathIcon#DropDownGlyph">
+    <Setter Property="RenderTransform" Value="rotate(0deg)" />
+  </Style>
+  <Style Selector="ComboBox:dropdownopen /template/ PathIcon#DropDownGlyph">
+    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+  </Style>
+  <Style Selector="ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentSelection}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentSelection}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentSelection}" />
+  </Style>
+  <Style Selector="TextBox, NumericUpDown">
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBox">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="NumericUpDown">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBox">
+    <Setter Property="Padding" Value="10,0" />
+  </Style>
+  <!-- NumericUpDown: value vertically centred, compact spinner -->
+  <Style Selector="NumericUpDown /template/ TextBox#PART_TextBox">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="10,0,4,0" />
+    <Setter Property="MinHeight" Value="30" />
+  </Style>
+  <Style Selector="ButtonSpinner /template/ RepeatButton">
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Width" Value="26" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Margin" Value="0,3" />
+  </Style>
+  <Style Selector="ButtonSpinner /template/ RepeatButton:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
+  </Style>
+  <Style Selector="ButtonSpinner /template/ RepeatButton PathIcon">
+    <Setter Property="Width" Value="10" />
+    <Setter Property="Height" Value="10" />
+  </Style>
+
+  <!-- ToggleSwitch: switch only (no On/Off text, no reserved width), right aligned in rows -->
+  <Style Selector="ToggleSwitch">
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="OnContent" Value="" />
+    <Setter Property="OffContent" Value="" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ToggleSwitch /template/ ContentPresenter#PART_OnContentPresenter, ToggleSwitch /template/ ContentPresenter#PART_OffContentPresenter">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <!-- Menus -->
+  <Style Selector="MenuFlyoutPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushPanel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+  <Style Selector="MenuItem">
+    <Setter Property="Padding" Value="10,7" />
+  </Style>
+
+  <!-- List rows: selection drawn by the row content, not the list -->
+  <Style Selector="ListBox.rows">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.rows ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.rows ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox.rows ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.rows ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <!-- Filmstrip -->
+
+  <!-- Info panel -->
+  <Style Selector="TextBlock.infolabel">
+    <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="TextBlock.infoheader">
+    <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="0,12,0,2" />
+  </Style>
+
+  <!-- Settings rows: label left, control right (fixed widths), 8 px rhythm -->
+  <Style Selector="Grid.setting">
+    <Setter Property="Margin" Value="0,4" />
+    <Setter Property="MinHeight" Value="40" />
+  </Style>
+  <Style Selector="Grid.setting > StackPanel.label, Grid.setting > TextBlock.label">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="0,0,16,0" />
+  </Style>
+  <Style Selector="Grid.setting > :is(Control).value">
+    <Setter Property="Grid.Column" Value="1" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="StackPanel.cardheader">
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="Spacing" Value="10" />
+    <Setter Property="Margin" Value="0,0,0,8" />
+  </Style>
+  <Style Selector="StackPanel.cardheader > PathIcon">
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="StackPanel.cardheader > TextBlock">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <!-- Settings: buttons and status pills exactly as wide as the fields (220) – one calm right column -->
+  <Style Selector=":is(Button).setw">
+    <Setter Property="Width" Value="220" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ctl|CornerPicker.setw">
+    <Setter Property="Width" Value="220" />
+  </Style>
+  <Style Selector="Border.setw">
+    <Setter Property="Width" Value="220" />
+  </Style>
+  <Style Selector="Border.pill.setw">
+    <Setter Property="Padding" Value="10,6" />
+  </Style>
+  <Style Selector="Border.pill.setw TextBlock">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="TextAlignment" Value="Center" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="StackPanel.stacked">
+    <Setter Property="Orientation" Value="Vertical" />
+    <Setter Property="Spacing" Value="8" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="Margin" Value="0,4,0,8" />
+  </Style>
+  <Style Selector="StackPanel.actions">
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="Spacing" Value="8" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="Margin" Value="0,8,0,0" />
+  </Style>
+
+  <!-- Pills -->
+  <Style Selector="Border.pill.accent">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
+  </Style>
+  <Style Selector="Border.pill.accent TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}" />
+  </Style>
+  <Style Selector="Border.pill.accent PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}" />
+  </Style>
+  <Style Selector="Border.pill.warn">
+    <Setter Property="Background" Value="{DynamicResource BrushWarningSoft}" />
+  </Style>
+  <Style Selector="Border.pill.warn TextBlock">
+    <Setter Property="Foreground" Value="#7C2D12" />
+  </Style>
+  <Style Selector="Border.pill.warn PathIcon">
+    <Setter Property="Foreground" Value="#7C2D12" />
+  </Style>
+  <Style Selector="Border.pill TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.pill PathIcon">
+    <Setter Property="Width" Value="13" />
+    <Setter Property="Height" Value="13" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- (i) hint -->
+  <Style Selector="ctl|HintIcon">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="8,0,0,0" />
+    <Setter Property="Cursor" Value="Help" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{DynamicResource BrushAccentFill}" CornerRadius="999">
+          <PathIcon Data="{StaticResource IconInformationVariantCircle}" Width="16" Height="16" Foreground="{DynamicResource BrushOnAccent}" Margin="0" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- Path pill: label + path; long paths scroll on hover -->
+  <Style Selector="ctl|PathPill">
+    <Setter Property="Margin" Value="0,4" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Border" Background="{DynamicResource BrushSurface}" CornerRadius="999" Padding="12,0" Height="34">
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+            <PathIcon Data="{StaticResource IconFolderOutline}" Width="15" Height="15" Foreground="{DynamicResource BrushAccentText}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{TemplateBinding Label}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" Margin="8,0,12,0" />
+            <Border Grid.Column="2" Name="PART_Viewport" ClipToBounds="True" VerticalAlignment="Center">
+              <Canvas Height="18">
+                <TextBlock Name="PART_Text" Text="{TemplateBinding Path}" FontSize="12" Classes="mono muted"
+                           Canvas.Left="{TemplateBinding ScrollOffset}" Canvas.Top="1" />
+              </Canvas>
+            </Border>
+            <PathIcon Grid.Column="3" Data="{StaticResource IconOpenInNew}" Width="13" Height="13" Margin="10,0,0,0" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ctl|PathPill:pointerover /template/ Border#PART_Border">
+    <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
+  </Style>
+
+  <!-- Logo = main menu button (top left) -->
+  <Style Selector="Button.logo">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="6,0,4,0" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.logo:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
+  </Style>
+  <Style Selector="Button.logo:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
+  </Style>
+  <Style Selector="Button.logo PathIcon.chevron">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+  <Style Selector="Button.logo:pointerover PathIcon.chevron">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Button.logo Image">
+    <Setter Property="RenderTransform" Value="scale(1)" />
+  </Style>
+  <Style Selector="Button.logo:pointerover Image">
+    <Setter Property="RenderTransform" Value="scale(1.08)" />
+  </Style>
+
+  <!-- Primary split button (Save): accent, chevron turns when open, no hard grey -->
+  <Style Selector="SplitButton.primary">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentFill}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushAccentFillPressed}" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="SplitButton.primary /template/ Button">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentFill}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+  </Style>
+  <Style Selector="SplitButton.primary /template/ Button:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentFillHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+  </Style>
+  <Style Selector="SplitButton.primary /template/ Button:pressed /template/ ContentPresenter, SplitButton.primary:flyout-open /template/ Button#PART_SecondaryButton /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentFillPressed}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+  </Style>
+  <Style Selector="SplitButton.primary /template/ Border#SeparatorBorder">
+    <Setter Property="Background" Value="{DynamicResource BrushOnAccent}" />
+    <Setter Property="Opacity" Value="0.35" />
+  </Style>
+  <Style Selector="SplitButton.primary TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+  </Style>
+  <Style Selector="SplitButton.primary PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+  </Style>
+  <Style Selector="SplitButton /template/ PathIcon">
+    <Setter Property="RenderTransform" Value="rotate(0deg)" />
+  </Style>
+  <Style Selector="SplitButton:flyout-open /template/ PathIcon">
+    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+  </Style>
+  <Style Selector="DropDownButton /template/ PathIcon#DropDownGlyph">
+    <Setter Property="RenderTransform" Value="rotate(0deg)" />
+  </Style>
+  <Style Selector="DropDownButton:flyout-open /template/ PathIcon#DropDownGlyph">
+    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+  </Style>
+
+  <!-- Segmented choice (channels etc.) -->
+  <Style Selector="RadioButton.segment">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Border" Background="{DynamicResource BrushSurface}" Padding="0" Height="32" MinWidth="36" CornerRadius="6"
+                BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1">
+          <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="6,0" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="RadioButton.segment:pointerover /template/ Border#PART_Border">
+    <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
+  </Style>
+  <Style Selector="RadioButton.segment">
+    <Setter Property="FontSize" Value="12.5" />
+  </Style>
+  <!-- Three segments in the narrow panel: a little less inner margin -->
+  <Style Selector="RadioButton.segment.compact /template/ ContentPresenter">
+    <Setter Property="Margin" Value="2,0" />
+  </Style>
+  <Style Selector="RadioButton.segment.compact">
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="RadioButton.segment:checked /template/ Border#PART_Border">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentFill}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushAccentFill}" />
+  </Style>
+  <Style Selector="RadioButton.segment:checked">
+    <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+  </Style>
+
+  <!-- Redact area list -->
+  <Style Selector="Border.layerrow">
+    <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Padding" Value="2" />
+  </Style>
+  <Style Selector="Border.layerrow.selected">
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushAccentFill}" />
+    <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
+  </Style>
+  <Style Selector="Button.layerselect">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="8,4" />
+  </Style>
+
+  <!-- Hint card: short hint with X (HintCard) -->
+  <Style Selector="Border.hintcard">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushAccentFill}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="10,7,6,7" />
+    <Setter Property="Margin" Value="0,2,0,4" />
+  </Style>
+  <Style Selector="Border.hintcard PathIcon.accent">
+    <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}" />
+  </Style>
+  <Style Selector="Button.hintclose">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+  </Style>
+
+  <!-- Side panel footer: centred, equal-width buttons -->
+
+  <!-- ======================================================================= Player -->
+  <!-- Round play/pause button in the accent color, the centre of the control bar -->
+  <Style Selector="Button.play">
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="6,0" />
+    <Setter Property="CornerRadius" Value="22" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="{DynamicResource BrushAccentFill}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.play:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentFillHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushOnAccent}" />
+  </Style>
+  <Style Selector="Button.play:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentFillPressed}" />
+  </Style>
+  <Style Selector="Button.play:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushTextDisabled}" />
+  </Style>
+  <Style Selector="Button.play PathIcon">
+    <Setter Property="Width" Value="22" />
+    <Setter Property="Height" Value="22" />
+  </Style>
+
+  <!-- Control bar: below the video; in full screen floating over it (fades out when the mouse rests) -->
+  <Style Selector="Border.controlbar">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.controlbar.overlay">
+    <Setter Property="Background" Value="{DynamicResource BrushOverlay}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Margin" Value="24,0,24,20" />
+    <Setter Property="MaxWidth" Value="1200" />
+    <Setter Property="BoxShadow" Value="0 8 32 0 #60000000" />
+  </Style>
+  <Style Selector="TextBlock.time">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontFeatures" Value="+tnum" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+  </Style>
+  <Style Selector="Button.timebutton">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="4,2" />
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+  <Style Selector="Button.timebutton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
+  </Style>
+  <Style Selector="Slider.volume">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Margin" Value="4,0,0,0" />
+  </Style>
+  <!-- Speed shows its value; a speed other than 1× is highlighted -->
+  <Style Selector="DropDownButton.speed">
+    <Setter Property="MinWidth" Value="64" />
+    <Setter Property="Padding" Value="8,4" />
+  </Style>
+  <Style Selector="DropDownButton.speed.changed TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource BrushAccentText}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="DropDownButton.iconmenu">
+    <Setter Property="Padding" Value="8,4" />
+  </Style>
+  <Style Selector="DropDownButton.iconmenu PathIcon">
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="18" />
+  </Style>
+  <!-- Trim bar above the seek row -->
+  <Style Selector="Border.trimbar">
+    <Setter Property="Padding" Value="0,6,0,0" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="Border.trimbar ctl|Timeline">
+    <Setter Property="Margin" Value="0,26,0,4" />
+  </Style>
+
+  <!-- On-screen messages over the video -->
+  <Style Selector="Border.osd">
+    <Setter Property="Background" Value="#C8141416" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="16,10" />
+    <Setter Property="BoxShadow" Value="0 4 16 0 #60000000" />
+  </Style>
+  <!-- Disabled controls of the bar (no video yet) stay flat instead of grey boxes -->
+  <Style Selector="DropDownButton.tool:disabled /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.icon:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="DropDownButton.tool:disabled, ToggleButton.icon:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+  <Style Selector="Border.osd TextBlock">
+    <Setter Property="Foreground" Value="#F2F2F3" />
+  </Style>
+  <Style Selector="Border.osd PathIcon">
+    <Setter Property="Foreground" Value="#F2F2F3" />
+  </Style>
+  <!-- ===================================================== 0.0.4 -->
+  <!-- Every scroll area: scrolling with the pressed mouse wheel (like browsers) -->
+  <Style Selector="ScrollViewer">
+    <Setter Property="ctl:AutoScroll.IsEnabled" Value="True" />
+  </Style>
+  <!-- Pill with a switch (trim preview): as wide as the dropdown next to it -->
+  <Style Selector="Border.switchpill">
+    <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="14,0,6,0" />
+    <Setter Property="MinHeight" Value="32" />
+  </Style>
+  <Style Selector="Border.switchpill ToggleSwitch">
+    <Setter Property="Margin" Value="0,-4,-10,-4" />
+  </Style>
+  <!-- Play/pause: the two glyphs cross-fade (and turn, with animations on) -->
+  <Style Selector="PathIcon.playglyph">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="RenderTransform" Value="rotate(-90deg) scale(0.6)" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+  <Style Selector="PathIcon.playglyph.shown">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="rotate(0deg) scale(1)" />
+  </Style>
+  <!-- Equalizer button: accent dot while equalizer or night mode change the sound -->
+  <Style Selector="Button.eq Ellipse.activedot">
+    <Setter Property="Fill" Value="{DynamicResource BrushAccent}" />
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="Button.eq.active Ellipse.activedot">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <!-- Volume above 100 %: the filled part in the accent colour -->
+  <Style Selector="Slider.volume.boost /template/ RepeatButton#PART_DecreaseButton">
+    <Setter Property="Background" Value="{DynamicResource BrushWarning}" />
+  </Style>
+  <!-- Thumbnails -->
+  <Style Selector="Border.thumbframe">
+    <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+  <Style Selector="PathIcon.thumbplaceholder">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushTextSecondary}" />
+    <Setter Property="Opacity" Value="0.5" />
+  </Style>
+  <Style Selector="Border.foldertag">
+    <Setter Property="Background" Value="#C8141416" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="6,4" />
+  </Style>
+  <Style Selector="Border.foldertag PathIcon">
+    <Setter Property="Foreground" Value="#F2F2F3" />
+  </Style>
+  <Style Selector="Border.watchedtag">
+    <Setter Property="Background" Value="#C8141416" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="3" />
+  </Style>
+  <Style Selector="Border.watchedtag PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource BrushAccent}" />
+  </Style>
+  <Style Selector="ProgressBar.tileprogress">
+    <Setter Property="Height" Value="4" />
+    <Setter Property="MinHeight" Value="4" />
+    <Setter Property="CornerRadius" Value="0,0,6,6" />
+    <Setter Property="Background" Value="#80000000" />
+    <Setter Property="Foreground" Value="{DynamicResource BrushAccent}" />
+  </Style>
+  <Style Selector="MenuItem.danger">
+    <Setter Property="Foreground" Value="#E5534B" />
+  </Style>
+  <Style Selector="MenuItem.danger PathIcon">
+    <Setter Property="Foreground" Value="#E5534B" />
+  </Style>
+  <!-- Gallery tile -->
+  <Style Selector="Button.gallerytile">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="6" />
+    <Setter Property="Margin" Value="0,0,12,12" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+  </Style>
+  <Style Selector="Button.gallerytile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushSurfaceHover}" />
+  </Style>
+  <Style Selector="Button.gallerytile.current /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+  </Style>
+  <Style Selector="Button.gallerytile.selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+    <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
+  </Style>
+  <!-- Gallery toolbar: buttons and pills of one width and height -->
+  <Style Selector=":is(Control).galw">
+    <Setter Property="Width" Value="184" />
+    <Setter Property="MinHeight" Value="32" />
+  </Style>
+  <Style Selector="Button.galw">
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.switchpill.galw">
+    <Setter Property="Padding" Value="14,0,6,0" />
+  </Style>
+  <!-- Round selection box: same size and look as the watched tick, accent when selected -->
+  <Style Selector="Button.selectbox">
+    <Setter Property="Background" Value="#C8141416" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="3" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector="Button.selectbox PathIcon">
+    <Setter Property="Foreground" Value="#80FFFFFF" />
+  </Style>
+  <Style Selector="Button.selectbox:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#E0202024" />
+  </Style>
+  <Style Selector="Button.gallerytile:pointerover Button.selectbox, Button.gallerytile:focus-visible Button.selectbox, Button.selectbox.on, UserControl.selecting Button.selectbox">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Button.selectbox.on PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource BrushAccent}" />
+  </Style>
+  <!-- Filmstrip -->
+  <Style Selector="ListBox.filmstrip">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MaxHeight" Value="124" />
+  </Style>
+  <Style Selector="ListBox.filmstrip ListBoxItem">
+    <Setter Property="Padding" Value="5" />
+    <Setter Property="Margin" Value="0,0,4,0" />
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+  <Style Selector="ListBox.filmstrip ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource BrushAccentSelection}" />
+  </Style>
+  <!-- Keyboard / remote focus: a clear ring in the accent color (only for keyboard navigation, not for mouse clicks). -->
+  <Style Selector=":is(TemplatedControl)">
+    <Setter Property="FocusAdorner">
+      <FocusAdornerTemplate>
+        <Border BorderThickness="2" BorderBrush="{DynamicResource BrushAccent}" CornerRadius="8" Margin="-3" />
+      </FocusAdornerTemplate>
+    </Setter>
+  </Style>
+  <!-- Screen readers and UI tests: icon-only buttons are named by their tooltip. -->
+  <Style Selector=":is(Button).icon, ToggleButton.icon">
+    <Setter Property="AutomationProperties.Name" Value="{Binding $self.(ToolTip.Tip)}" />
+  </Style>
+</Styles>

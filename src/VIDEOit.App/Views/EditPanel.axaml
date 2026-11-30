@@ -1,0 +1,262 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:VIDEOit.App.ViewModels"
+             xmlns:ctl="using:VIDEOit.App.Controls"
+             x:Class="VIDEOit.App.Views.EditPanel"
+             x:DataType="vm:EditViewModel">
+
+  <UserControl.Styles>
+    <!-- Four tabs of equal width, text centred in each (same gap between all of them) -->
+    <Style Selector="RadioButton.tab">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Padding" Value="2,8" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <!-- Dropdowns of the panel as wide as the buttons -->
+    <Style Selector="ComboBox.std.wide">
+      <Setter Property="Width" Value="NaN" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <!-- Look tiles: two columns, accent frame on the chosen one -->
+    <Style Selector="ListBox.looks">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="Border.lookthumb">
+      <Setter Property="Height" Value="72" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="Background" Value="#20000000" />
+    </Style>
+    <Style Selector="ListBox.looks ListBoxItem">
+      <Setter Property="Margin" Value="0,0,6,6" />
+      <Setter Property="Padding" Value="4,4,4,6" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Background" Value="{DynamicResource BrushSurface}" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ListBox.looks ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource BrushAccentSoft}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}" />
+    </Style>
+    <!-- Temperature slider: blue to orange track -->
+    <Style Selector="Slider.temperature /template/ RepeatButton#PART_DecreaseButton, Slider.temperature /template/ RepeatButton#PART_IncreaseButton">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Slider.temperature /template/ Border#TrackBackground">
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+          <GradientStop Offset="0" Color="#4C8DF6" />
+          <GradientStop Offset="0.5" Color="#C8C8C8" />
+          <GradientStop Offset="1" Color="#F59E3B" />
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
+    <Style Selector="Grid.slider">
+      <Setter Property="Margin" Value="0,2,0,6" />
+    </Style>
+    <!-- Buttons and pills of the panel: as wide as the save button, content centred -->
+    <Style Selector=":is(Button).wide">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.pill.wide">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="MinHeight" Value="32" />
+    </Style>
+    <Style Selector="Grid.slider TextBlock.value">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel>
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="16,12,8,4">
+      <TextBlock Text="{DynamicResource EditTitle}" Classes="h3" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Classes="icon small" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleEditCommand}" ToolTip.Tip="{DynamicResource TipClose}">
+        <PathIcon Data="{StaticResource IconClose}" />
+      </Button>
+    </Grid>
+
+    <!-- Tabs -->
+    <UniformGrid DockPanel.Dock="Top" Columns="4" Margin="10,0,10,6">
+      <RadioButton Classes="tab" GroupName="edittab" IsChecked="{Binding IsPictureTab}">
+        <TextBlock Text="{DynamicResource EditTabPicture}" />
+      </RadioButton>
+      <RadioButton Classes="tab" GroupName="edittab" IsChecked="{Binding IsCropTab}">
+        <TextBlock Text="{DynamicResource EditTabCrop}" />
+      </RadioButton>
+      <RadioButton Classes="tab" GroupName="edittab" IsChecked="{Binding IsRotateTab}">
+        <TextBlock Text="{DynamicResource EditTabRotate}" />
+      </RadioButton>
+      <RadioButton Classes="tab" GroupName="edittab" IsChecked="{Binding IsLooksTab}">
+        <TextBlock Text="{DynamicResource EditTabLooks}" />
+      </RadioButton>
+    </UniformGrid>
+
+    <!-- Save: same flow as the trim bar -->
+    <StackPanel DockPanel.Dock="Bottom" Margin="16,8,16,14" Spacing="8">
+      <Border Classes="hdivider" Margin="0,0,0,4" />
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <TextBlock Text="{DynamicResource EditAudio}" VerticalAlignment="Center" />
+          <ctl:HintIcon Text="{DynamicResource EditSaveHint}" />
+        </StackPanel>
+        <ToggleSwitch Grid.Column="1" IsChecked="{Binding IncludeAudio}" OnContent="" OffContent="" MinWidth="0" Margin="0,0,-10,0" />
+      </Grid>
+      <Panel DataContext="{Binding $parent[Window].((vm:MainViewModel)DataContext)}" x:DataType="vm:MainViewModel">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding IsExporting}" MinHeight="32">
+          <ProgressBar Minimum="0" Maximum="100" Value="{Binding Exporter.Progress, FallbackValue=0}" VerticalAlignment="Center" Height="6" MinHeight="6" />
+          <TextBlock Grid.Column="1" Text="{Binding Exporter.PercentText, FallbackValue=''}" Classes="time" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="icon small" Command="{Binding Exporter.CancelExportCommand, FallbackValue={x:Null}}" ToolTip.Tip="{DynamicResource BtnCancel}">
+            <PathIcon Data="{StaticResource IconClose}" />
+          </Button>
+        </Grid>
+      </Panel>
+      <SplitButton Classes="primary" HorizontalAlignment="Stretch" Command="{Binding SaveCopyCommand}"
+                   IsVisible="{Binding !$parent[Window].((vm:MainViewModel)DataContext).IsExporting}">
+        <ctl:IconLabel Icon="{StaticResource IconContentSaveOutline}" Text="{DynamicResource BtnTrimSaveCopy}" />
+        <SplitButton.Flyout>
+          <MenuFlyout Placement="TopEdgeAlignedRight">
+            <MenuItem Header="{DynamicResource MenuTrimSaveCopy}" Command="{Binding SaveCopyCommand}">
+              <MenuItem.Icon><PathIcon Data="{StaticResource IconContentCopy}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{DynamicResource MenuTrimOverwrite}" Command="{Binding SaveOverwriteCommand}" IsEnabled="{Binding HasChanges}">
+              <MenuItem.Icon><PathIcon Data="{StaticResource IconContentSaveOutline}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{DynamicResource MenuTrimSaveAs}" Command="{Binding SaveAsCommand}">
+              <MenuItem.Icon><PathIcon Data="{StaticResource IconContentSaveEditOutline}" /></MenuItem.Icon>
+            </MenuItem>
+          </MenuFlyout>
+        </SplitButton.Flyout>
+      </SplitButton>
+    </StackPanel>
+
+    <ScrollViewer>
+      <Panel Margin="16,4,16,8">
+        <!-- Picture -->
+        <StackPanel IsVisible="{Binding IsPictureTab}" Spacing="2">
+          <Grid Classes="slider" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <ctl:IconLabel Icon="{StaticResource IconBrightness6}" Text="{DynamicResource EditBrightness}" />
+            <TextBlock Grid.Column="1" Classes="value small muted" Text="{Binding Brightness, Converter={x:Static ctl:SignedConverter.Instance}}" />
+            <Slider Grid.Row="1" Grid.ColumnSpan="2" Minimum="-100" Maximum="100" Value="{Binding Brightness}" ctl:WheelStep.Step="2" />
+          </Grid>
+          <Grid Classes="slider" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <ctl:IconLabel Icon="{StaticResource IconContrastBox}" Text="{DynamicResource EditContrast}" />
+            <TextBlock Grid.Column="1" Classes="value small muted" Text="{Binding Contrast, Converter={x:Static ctl:SignedConverter.Instance}}" />
+            <Slider Grid.Row="1" Grid.ColumnSpan="2" Minimum="-100" Maximum="100" Value="{Binding Contrast}" ctl:WheelStep.Step="2" />
+          </Grid>
+          <Grid Classes="slider" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <ctl:IconLabel Icon="{StaticResource IconPaletteOutline}" Text="{DynamicResource EditSaturation}" />
+            <TextBlock Grid.Column="1" Classes="value small muted" Text="{Binding Saturation, Converter={x:Static ctl:SignedConverter.Instance}}" />
+            <Slider Grid.Row="1" Grid.ColumnSpan="2" Minimum="-100" Maximum="100" Value="{Binding Saturation}" ctl:WheelStep.Step="2" />
+          </Grid>
+          <Grid Classes="slider" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <ctl:IconLabel Icon="{StaticResource IconWhiteBalanceSunny}" Text="{DynamicResource EditExposure}" />
+            <TextBlock Grid.Column="1" Classes="value small muted" Text="{Binding Exposure, Converter={x:Static ctl:SignedConverter.Instance}}" />
+            <Slider Grid.Row="1" Grid.ColumnSpan="2" Minimum="-100" Maximum="100" Value="{Binding Exposure}" ctl:WheelStep.Step="2" />
+          </Grid>
+          <Grid Classes="slider" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <ctl:IconLabel Icon="{StaticResource IconPalette}" Text="{DynamicResource EditHue}" />
+            <TextBlock Grid.Column="1" Classes="value small muted" Text="{Binding Hue, Converter={x:Static ctl:SignedConverter.Instance}}" />
+            <Slider Grid.Row="1" Grid.ColumnSpan="2" Minimum="-180" Maximum="180" Value="{Binding Hue}" ctl:WheelStep.Step="3" />
+          </Grid>
+          <Grid Classes="slider" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <ctl:IconLabel Icon="{StaticResource IconThermometer}" Text="{DynamicResource EditTemperature}" />
+            <TextBlock Grid.Column="1" Classes="value small muted" Text="{Binding Temperature, Converter={x:Static ctl:SignedConverter.Instance}}" />
+            <Slider Grid.Row="1" Grid.ColumnSpan="2" Classes="temperature" Minimum="-100" Maximum="100" Value="{Binding Temperature}" ctl:WheelStep.Step="2" />
+          </Grid>
+          <Grid Classes="slider" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <ctl:IconLabel Icon="{StaticResource IconFocusField}" Text="{DynamicResource EditSharpness}" />
+              <ctl:HintIcon Text="{DynamicResource EditSharpnessHint}" />
+            </StackPanel>
+            <TextBlock Grid.Column="1" Classes="value small muted" Text="{Binding Sharpness, Converter={x:Static ctl:SignedConverter.Instance}}" />
+            <Slider Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" Value="{Binding Sharpness}" ctl:WheelStep.Step="2" />
+          </Grid>
+          <Button Classes="std wide" Command="{Binding ResetPictureCommand}" Margin="0,6,0,0">
+            <ctl:IconLabel Icon="{StaticResource IconRestore}" Text="{DynamicResource EditReset}" />
+          </Button>
+        </StackPanel>
+
+        <!-- Looks: tiles, strength -->
+        <StackPanel IsVisible="{Binding IsLooksTab}" Spacing="10">
+          <ListBox Classes="looks" ItemsSource="{Binding LookItems}" SelectedItem="{Binding SelectedLook}">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:LookItem">
+                <StackPanel Spacing="4">
+                  <Border Classes="lookthumb">
+                    <Panel>
+                      <PathIcon Data="{StaticResource IconImageOutline}" Width="18" Height="18" Opacity="0.4" IsVisible="{Binding !HasThumb}" />
+                      <Image Source="{Binding Thumb}" Stretch="UniformToFill" IsVisible="{Binding HasThumb}" />
+                    </Panel>
+                  </Border>
+                  <TextBlock Text="{Binding Name}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="12" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Button Classes="std wide" Command="{Binding RefreshLooksCommand}" IsEnabled="{Binding !IsLoadingThumbs}">
+            <ctl:IconLabel Icon="{StaticResource IconRefresh}" Text="{DynamicResource EditLooksRefresh}" />
+          </Button>
+          <Grid Classes="slider" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" IsEnabled="{Binding HasLook}">
+            <ctl:IconLabel Icon="{StaticResource IconTune}" Text="{DynamicResource EditLookStrength}" />
+            <TextBlock Grid.Column="1" Classes="value small muted" Text="{Binding LookStrength, StringFormat={}{0:0} %}" />
+            <Slider Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" Value="{Binding LookStrength}" ctl:WheelStep.Step="5" />
+          </Grid>
+        </StackPanel>
+
+        <!-- Crop: everything as wide as the panel, centred -->
+        <StackPanel IsVisible="{Binding IsCropTab}" Spacing="10">
+          <TextBlock Text="{DynamicResource EditAspect}" FontWeight="SemiBold" />
+          <ComboBox Classes="std wide" ItemsSource="{Binding Aspects}" SelectedItem="{Binding Aspect}">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:IChoice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <Border Classes="pill wide">
+            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+              <PathIcon Data="{StaticResource IconCrop}" />
+              <TextBlock Text="{Binding CropSizeText}" />
+            </StackPanel>
+          </Border>
+          <Button Classes="std wide" Command="{Binding DetectBarsCommand}" IsEnabled="{Binding !IsDetecting}">
+            <ctl:IconLabel Icon="{StaticResource IconAutoFix}" Text="{DynamicResource EditDetectBars}" />
+          </Button>
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsDetecting}" Height="3" MinHeight="3" />
+          <Button Classes="std wide" Command="{Binding ResetCropCommand}">
+            <ctl:IconLabel Icon="{StaticResource IconRestore}" Text="{DynamicResource EditReset}" />
+          </Button>
+        </StackPanel>
+
+        <!-- Rotate / flip: one column, centred -->
+        <StackPanel IsVisible="{Binding IsRotateTab}" Spacing="10">
+          <Border Classes="pill wide">
+            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+              <PathIcon Data="{StaticResource IconFormatRotate90}" />
+              <TextBlock Text="{Binding RotationText}" />
+            </StackPanel>
+          </Border>
+          <Button Classes="std wide" Command="{Binding RotateLeftCommand}">
+            <ctl:IconLabel Icon="{StaticResource IconRotateLeft}" Text="{DynamicResource EditRotateLeft}" />
+          </Button>
+          <Button Classes="std wide" Command="{Binding RotateRightCommand}">
+            <ctl:IconLabel Icon="{StaticResource IconRotateRight}" Text="{DynamicResource EditRotateRight}" />
+          </Button>
+          <ToggleButton Classes="std wide" IsChecked="{Binding FlipHorizontal}">
+            <ctl:IconLabel Icon="{StaticResource IconFlipHorizontal}" Text="{DynamicResource EditFlipH}" />
+          </ToggleButton>
+          <ToggleButton Classes="std wide" IsChecked="{Binding FlipVertical}">
+            <ctl:IconLabel Icon="{StaticResource IconFlipVertical}" Text="{DynamicResource EditFlipV}" />
+          </ToggleButton>
+          <Button Classes="std wide" Command="{Binding ResetAllCommand}">
+            <ctl:IconLabel Icon="{StaticResource IconRestore}" Text="{DynamicResource EditReset}" />
+          </Button>
+        </StackPanel>
+      </Panel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

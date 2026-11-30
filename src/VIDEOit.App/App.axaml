@@ -1,0 +1,40 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="VIDEOit.App.App"
+             Name="VIDEOit"
+             RequestedThemeVariant="Dark">
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://VIDEOit/Theme/Colors.axaml" />
+        <ResourceInclude Source="avares://VIDEOit/Theme/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <!-- Accent instead of system blue (check marks, radio buttons, sliders, switches, focus); replaced at runtime by ThemeService -->
+        <ColorPaletteResources x:Key="Dark"
+                               Accent="#FF3B82F6"
+                               RegionColor="#FF202020"
+                               AltHigh="#FF202020"
+                               ListLow="#FF2C2C2F"
+                               ListMedium="#FF36363A"
+                               ChromeMediumLow="#FF242426"
+                               ChromeMedium="#FF2C2C2F"
+                               ChromeLow="#FF202020"
+                               ChromeAltLow="#FFF2F2F3"
+                               BaseHigh="#FFF2F2F3" />
+        <ColorPaletteResources x:Key="Light"
+                               Accent="#FF2563EB"
+                               RegionColor="#FFFFFFFF"
+                               BaseHigh="#FF1A1A1C" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://VIDEOit/Theme/Styles.axaml" />
+  </Application.Styles>
+
+</Application>
